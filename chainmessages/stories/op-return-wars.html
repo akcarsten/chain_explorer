@@ -1,0 +1,55 @@
+<!-- title: The OP_RETURN wars -->
+<!-- summary: 40 bytes, then 80, then 100,000. A decade-long fight over a single setting decides what Bitcoin's blockchain is for. -->
+<!-- order: 15 -->
+<h1>The OP_RETURN wars</h1>
+<p class="lead">For ten years, Bitcoin's standard rules allowed 80 bytes of free data per
+transaction. In October 2025 that limit was lifted, and the community split over it.</p>
+
+<p>Every story on this site is about people putting things into a blockchain that was built for
+payments: headlines, prayers, pictures, a white paper. For a long time they had to cheat to do
+it, hiding data in fake addresses and fake keys. Those fake outputs will almost certainly never be
+spent, but no node can know that, so every node has to keep them in memory forever.</p>
+
+<h2>A sanctioned place for data</h2>
+<p>In 2014 Bitcoin Core 0.9 offered a compromise: an output type that starts with
+<code>OP_RETURN</code>, which marks it as unspendable, followed by up to 40 bytes of data. Nodes
+could forget such outputs immediately. It was a small, controlled outlet, and it made a
+statement: data is tolerated, but only a little. In 2015 Bitcoin Core 0.11 raised the limit to 80
+bytes, and that number held for a decade.</p>
+
+<p>Projects built on it anyway. Counterparty (see <a href="counterparty-burn.html">the burn
+story</a>), Omni, which carried the first Tether tokens, timestamping services such as
+OpenTimestamps, and, from the 2024 halving onwards, Runes tokens. In block 900,000, mined on
+6 June 2025, 638 of 1,562 transactions carried an OP_RETURN output, 610 of them Runes messages.</p>
+
+<h2>Lifting the lid</h2>
+<p>Meanwhile, <a href="ordinals-wizard.html">Ordinals</a> showed that the 80-byte limit no longer
+stopped anyone: files simply went into the witness instead, and miners could bypass the relay
+rules entirely. In Bitcoin Core 30.0, released on 10 October 2025, the developers raised the
+default limit to 100,000 bytes and allowed several OP_RETURN outputs per transaction. Their
+argument: if data is going into the chain anyway, it is better in outputs that nodes can forget
+than in tricks that clog the system.</p>
+
+<p>Many users saw it as surrender. Bitcoin Knots, an alternative node software that kept strict
+filters, quickly gained nodes. Developers who had worked together for a
+decade argued in public. The question is the same one Satoshi Dice raised in 2012: is Bitcoin
+money, or a place to write things down forever? This time it was not settled. Both kinds of
+nodes run side by side, and the chain keeps recording whatever the miners include.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: counting OP_RETURN in a block</h2>
+<p>An OP_RETURN output script is the opcode <code>0x6a</code> followed by data pushes:</p>
+<pre class="card"><code>6a 14 &lt;20 bytes&gt;       OP_RETURN push(20)      a short message or hash
+6a 5d …                OP_RETURN OP_13 …       a Runes message</code></pre>
+<p>Any script that starts with <code>OP_RETURN</code> fails immediately when executed, so the
+output is provably unspendable and does not need to be kept in the set of unspent coins. The size
+limit was never a consensus rule, only a <em>relay policy</em>: nodes refused to forward larger
+ones, but a block that contained them was still valid.</p>
+<p>For the census, the site downloads block 900,000 as raw bytes and splits it into transactions,
+including the SegWit witness data: {{code:oddities.py:block_transactions}}. It then reads every
+output script ({{code:txdata.py:output_scripts}}) and classifies OP_RETURN data by its prefix:
+<code>OP_13</code> for Runes, <code>omni</code> for Omni, <code>DOCPROOF</code> for Proof of
+Existence, exactly 32 bytes for a hash commitment: {{code:oddities.py:op_return_protocol}},
+{{code:oddities.py:op_return_census}}. The parser's transaction count matches the 1,562 reported by
+mempool.space for this block, a good check that every byte was accounted for.</p>
+</section>

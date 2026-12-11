@@ -1,0 +1,73 @@
+﻿<!-- title: A prayer, one block at a time -->
+<!-- summary: In 2011 a mining pool wrote Latin litanies into Bitcoin, one block at a time, until it ran out of prayers. Its last message is still unexplained. -->
+<!-- order: 2 -->
+<h1>A prayer, one block at a time</h1>
+<p class="lead">For two and a half years, no human words appeared in Bitcoin. Then a mining pool
+began to pray.</p>
+
+<p>Eligius was one of the early Bitcoin mining pools, run by the Bitcoin developer Luke Dashjr. It
+is named after Saint Eligius, a seventh-century goldsmith who ran the royal mint of the Frankish
+king and became the patron saint of metalworkers and coin makers. In 2011 the pool did something
+no one had done since Satoshi: it wrote sentences into its blocks. The first one, in block 139,690,
+is the opening of a Latin litany, the <em>Divine Praises</em>:</p>
+
+{{quote:Benedictus Deus. Benedictum Nomen}}
+
+<p>The next lines followed in the pool's next blocks:</p>
+
+{{quote:Benedictus Iesus Christus, verus Deus}}
+{{quote:Benedicta excelsa Mater Dei}}
+
+<h2>Prayers that span hours</h2>
+<p>A coinbase holds at most 100 bytes, so longer prayers did not fit. The pool split them, with
+"..." marking where a line continues in its next block. But Eligius was one pool among many.
+Between two halves of a sentence, other miners' blocks came in, and sometimes hours passed:</p>
+
+{{quote:St. Michael the Archangel, defend us in battle}}
+{{quote:the wickedness and snares of the Devil}}
+
+<p>To read a prayer, you have to follow one pool's blocks through the chain like a thread
+through a fabric.</p>
+
+<h2>"Ran out of prayers?!"</h2>
+<p>In the early hours of 26 August 2011, between two prayers, a different kind of text appeared:
+a line copied from a chat log, with a timestamp from the evening before and a nickname, joking
+about the bitcoin price:</p>
+
+{{quote:ran out of prayers?!}}
+
+<p>Someone had apparently spotted a block without a prayer, and the joke itself ended up in the
+chain, forever. The prayers went on, among them a verse from the Gospel of Matthew, fitting for a
+pool looking for workers:</p>
+
+{{quote:The harvest indeed is great, but the labourers are few}}
+
+<h2>The last message</h2>
+<p>By the end of 2011 the litany was over. In 94 messages Eligius had written whole prayers into
+the chain. Then, in January 2012, one more line appeared. It had nothing to do with prayer:</p>
+
+{{quote:Stack is innocent}}
+
+<p>Who Stack was, and what they were accused of, the chain does not say. It is the pool's last
+message in the archive.</p>
+
+<p><a href="../archive.html?q=eligius">See all Eligius messages in the archive →</a></p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: reconstructing a split prayer</h2>
+<p>Pool attribution is done with a list of regular expressions over the coinbase text:
+{{code:extract.py:pool_for}}. Eligius signed its blocks with the pool name, so its blocks are
+easy to find. Many other pools never signed, or only some of the time, so attribution from text
+alone undercounts them.</p>
+<p>The prayers are not always in the same text run as the pool tag. Coinbase scripts mix the
+BIP34 height, the extranonce, the tag and the message, and only some of those bytes are text.
+{{code:extract.py:text_runs}} splits the script into printable runs.
+{{code:extract.py:message_text}} removes the tags and keeps the parts that read like language.
+Runs of several slashes are treated as padding, single slashes as part of the text.</p>
+<p>The extractor stores each message with the block where it first appeared. Sorting the pool's
+messages by block number puts the halves of each prayer back in order. The "..." at the end of
+one block and the start of the next is the pool's own continuation marker, not something added
+here.</p>
+<p>Try it in the archive: search for <a href="../archive.html?q=eligius">eligius</a> and sort by
+"Oldest first".</p>
+</section>

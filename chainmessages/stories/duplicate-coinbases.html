@@ -1,0 +1,50 @@
+<!-- title: The 100 bitcoins that vanished -->
+<!-- summary: In November 2010 two pairs of blocks contained the exact same transaction. 100 BTC disappeared, and Bitcoin's code still carries a special exception for them. -->
+<!-- order: 10 -->
+<h1>The 100 bitcoins that vanished</h1>
+<p class="lead">Every transaction in Bitcoin has a unique ID. Except four of them, which share
+two.</p>
+
+<p>On 14 November 2010, at 17:59 UTC, block 91,812 was mined. Its first transaction paid the
+miner the usual 50 BTC and had the ID <code>d5d27987…88599</code>. Three hours later, block
+91,842 was mined. Its first transaction was the same: the same bytes, the same output, the same
+ID.</p>
+
+<p>It happened again that night. Block 91,722, mined in the morning, and block 91,880, mined
+after midnight, both start with transaction <code>e3bf3d07…fb468</code>. Two pairs of twins, one
+day, a few hundred blocks apart.</p>
+
+<h2>One ID, one coin</h2>
+<p>Bitcoin's database tracks unspent coins by transaction ID. When the twin arrived, it simply
+overwrote its older sibling. The 50 BTC from the first block of each pair can no longer be
+spent by anyone: 100 BTC, gone not by theft but by a collision of bookkeeping.</p>
+
+<p>Who mined these blocks is not known, nor whether the duplicates were an accident or
+someone probing the rules. They were not repeated. In 2012
+<a href="https://github.com/bitcoin/bips/blob/master/bip-0030.mediawiki">BIP30</a> forbade a
+transaction with the ID of one that still has unspent outputs, and in 2013 BIP34 required every
+coinbase to include its block height, which makes such twins practically impossible.</p>
+
+<h2>Written into the rules</h2>
+<p>But the four blocks were already part of history and could not be changed. So Bitcoin Core
+contains a small, permanent exception: when it checks the chain from the start, it lets exactly
+two blocks, 91,842 and 91,880, break the rule that came after them.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: why two transactions can be one</h2>
+<p>A transaction ID is the double SHA-256 hash of the transaction's bytes. Normal transactions
+spend earlier outputs, which makes their bytes unique. A coinbase transaction spends nothing. In
+2010 its input was just a 32-byte zero hash, an index of <code>0xffffffff</code> and a free-form
+script. If a miner used the same script and paid the same 50 BTC to the same address twice, the
+bytes were identical, and so was the hash.</p>
+<pre class="card"><code>91,812  coinbase  d5d27987d2a3dfc724e359870c6644b40e497bdc0589a033220fe15429d88599
+91,842  coinbase  d5d27987d2a3dfc724e359870c6644b40e497bdc0589a033220fe15429d88599
+91,722  coinbase  e3bf3d07d4b0375638d5f1db5255fe07ba2c4cb067cd81b84ee974b6585fb468
+91,880  coinbase  e3bf3d07d4b0375638d5f1db5255fe07ba2c4cb067cd81b84ee974b6585fb468</code></pre>
+<p>The site fetches the first transaction of each block and compares them:
+{{code:oddities.py:coinbase_txid}}, {{code:oddities.py:duplicate_coinbases}}.</p>
+<p>BIP34 fixed the cause by putting the height into the coinbase script, which is why every
+modern coinbase starts with it (see the deep dive in
+<a href="genesis.html">The headline in block 0</a>). In Bitcoin Core, the exemption is a function
+called <code>IsBIP30Repeat</code>, which lists the two blocks by height and hash.</p>
+</section>

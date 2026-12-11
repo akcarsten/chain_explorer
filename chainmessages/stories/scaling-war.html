@@ -1,0 +1,63 @@
+﻿<!-- title: The scaling war, written in the chain -->
+<!-- summary: From /P2SH/ to Taproot: Bitcoin has no CEO, so its fights were settled partly by miners writing their votes into blocks. -->
+<!-- order: 3 -->
+<h1>The scaling war, written in the chain</h1>
+<p class="lead">Bitcoin has no CEO and no board. When its users disagreed, the arguments ended up
+in the blocks themselves.</p>
+
+<p>Changing Bitcoin's rules is hard on purpose. A change only works if most of the network
+adopts it, and for years the clearest way to show support was for miners to say so inside the
+blocks they found. The chart shows, for every difficulty period of 2,016 blocks (about two
+weeks), the share of blocks whose coinbase text names a protocol proposal.</p>
+
+{{signals_chart}}
+
+<h2>2012: the first vote</h2>
+<p>The first big coinbase vote was about pay-to-script-hash, the feature behind multisig
+addresses. There were two competing proposals, BIP16 and BIP17. Miners supporting BIP16 added
+<code>/P2SH/</code> to their coinbase, and BIP16 activated on 1 April 2012. Many pools never
+removed the tag. Years after the vote was over, it was still being written into blocks, like a
+campaign poster nobody took down.</p>
+
+<h2>2015–2017: the war</h2>
+<p>Then came the fight that split the community: should Bitcoin's 1&nbsp;MB block size limit be
+raised? Miners wrote their positions into blocks: <code>BIP100</code>, <code>/BV8000000/</code>
+(a vote for 8&nbsp;MB blocks) and later Bitcoin Unlimited's <code>/EB1/AD6/</code> settings.
+Forums split, and some of the best-known developers walked away from the project.</p>
+
+<p>In 2017 many pools added <code>NYA</code> for the New York Agreement, a deal struck in a
+closed meeting between companies and miners: SegWit first, a doubling of the block size later.
+SegWit activated in August 2017. The block size increase never happened. The <code>NYA</code>
+tags remain in the chain, a record of a promise that was not kept.</p>
+
+<h2>2021: Taproot, quietly</h2>
+<p>By 2021 the binding signal had moved out of the text and into the block header. Some pools
+still announced their support in words, such as Poolin with <code>poolin.com/taproot/bip9/</code>.
+Taproot activated in November 2021 with far less conflict, perhaps because everyone remembered
+the last war.</p>
+
+<p><a href="../dashboard.html">More charts on the dashboard →</a></p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: counting votes in free text</h2>
+<p>There is no standard for coinbase votes, so the extractor uses a short list of regular
+expressions, one per proposal, and applies them case-insensitively to all text in a block's
+coinbase:</p>
+<pre class="card"><code>P2SH (BIP16)                 /p2sh/
+BIP100                       bip100
+Bitcoin Unlimited (EB/AD)    /eb\d+/|/ad\d+/
+Big blocks / 8MB             big ?blocks|/8m/|bv8000000
+New York Agreement (NYA)     \bnya\b
+SegWit                       segwit
+Taproot                      taproot</code></pre>
+<p>Blocks are grouped into difficulty periods (<code>height // 2016</code>), and for each period
+the share of blocks matching each pattern is plotted: {{code:extract.py:extract}},
+{{code:build_site.py:signals_chart}}.</p>
+<p>What the chart does <em>not</em> show is the formal vote. Since BIP9 (2016), miners signal
+readiness for a soft fork by setting a bit in the block header's <code>nVersion</code> field:
+bit 1 for SegWit, bit 2 for Taproot. Those bits are not part of the coinbase and are not scanned
+here. So the chart measures public statements, not binding votes: a pool could write
+<code>NYA</code> and still set no bit, or the other way round.</p>
+<p>The same tags are removed before deciding whether the rest of the text is a human message, so
+the votes do not flood the archive: see <code>_BOILERPLATE</code> in {{code:extract.py}}.</p>
+</section>

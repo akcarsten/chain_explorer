@@ -1,0 +1,81 @@
+﻿<!-- title: The dice game that filled the blockchain -->
+<!-- summary: In 2012 a betting game with no login and no app became the biggest thing on Bitcoin, generating more than half of all transactions. Its addresses are still there. -->
+<!-- order: 6 -->
+<h1>The dice game that filled the blockchain</h1>
+<p class="lead">Satoshi Dice had no accounts, no login and no app. The blockchain was the game,
+and for a while the game was most of the blockchain.</p>
+
+<p>Scroll through the blocks of mid-2012 and a strange word keeps turning up in the addresses:
+<code>1dice…</code>, again and again, thousands of times per day. Each one is a vanity
+address, ground out by brute force until it began with those letters. Each one is a table in a
+casino that never had a building.</p>
+
+<p>Erik Voorhees launched Satoshi Dice on 24 April 2012. The rules fit on a postcard. The site
+published a list of these addresses, each with a target number and a payout. To place a bet, you
+sent bitcoin to one of them. Seconds later a second transaction came back: your winnings, or a
+token amount telling you that you had lost. One address paid 64,000 times the stake, at odds of
+roughly one in 65,000.</p>
+
+<h2>A casino you could audit</h2>
+<p>Online gambling had always had the same problem: you had to trust the house. Satoshi Dice
+turned it around. Each roll was calculated from a secret key and the hash of your own
+transaction. The secret was fixed before you bet and published afterwards, so anyone could
+recompute the roll and prove that the house had not cheated. The term <em>provably fair</em>
+comes from here, and almost every crypto casino still uses the idea.</p>
+
+<h2>More than half of Bitcoin</h2>
+<p>Because every bet was a transaction, and every answer another one, the game grew straight into
+the chain. Within weeks it caused more transactions than all other uses of Bitcoin combined. On 20
+July 2012, less than three months after launch, Voorhees reported that Satoshi Dice had generated
+more than half of all Bitcoin transactions ever made: over 1.37 million.</p>
+
+<p>The vanity addresses are still there, and so are their transaction counts:</p>
+
+{{dice_table}}
+
+<p class="muted">Counts are confirmed transactions per address from the mempool.space API, including
+bets, payouts and later transactions. The address list comes from the <code>1dice</code> prefix
+search, so it also includes some copycat vanity addresses and may miss others.</p>
+
+<h2>Spam or success?</h2>
+<p>Not everybody was happy. Many developers and node operators watched blockchain space fill up with
+bets and tiny payouts, and called it spam, even a slow-motion attack on the network. Bitcoin Core
+0.8.2 (May 2013) made very small "dust" outputs non-standard, a change that hit the game's small
+replies. It was the first big argument about what the blockchain is <em>for</em>, years before the
+block-size dispute described in <a href="scaling-war.html">The scaling war, written in the chain</a>,
+and a question that still has no settled answer.</p>
+
+<h2>What happened next</h2>
+<p>In July 2013 Voorhees sold Satoshi Dice for 126,315&nbsp;BTC, about $11.5 million at the time.
+In 2014 the US Securities and Exchange Commission settled charges against him over shares in the
+company that had been sold for bitcoin without registration. The game moved to other chains later,
+but its 2012 bets remain part of every full copy of Bitcoin, millions of small wins and losses
+that every new node still has to download and check.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: rolling dice with hashes</h2>
+<h3>The roll</h3>
+<p>According to the <a href="https://en.bitcoin.it/wiki/Satoshi_Dice">Bitcoin Wiki</a>, the site
+combined the bet's transaction hash with its secret and hashed the result with SHA-512. Part of
+that hash was read as a "lucky number" from 0 to 65,535. If it was below the address's target,
+the bet won. Each address had its own target and payout, with a house edge of about 1.9%.</p>
+<pre class="card"><code>lucky = number_from(SHA512(secret, bet_txid))   # 0 … 65,535
+win   = lucky &lt; target_of(address)              # e.g. 1dice1e6…: target 1, pays 64,000×</code></pre>
+<p>The player cannot predict the roll, because the secret is unknown. The house cannot choose
+the roll, because it committed to the secret before seeing the bet. Once the secret is published,
+anyone can verify every past roll. This commit-and-reveal pattern is the core of every
+"provably fair" game.</p>
+
+<h3>Finding the addresses</h3>
+<p>There is no official list in the chain itself, so the site searches for addresses that start
+with <code>1dice</code>, using mempool.space's address-prefix API. The API returns at most ten
+matches per prefix, so the search goes one character deeper, through <code>1dice1</code>,
+<code>1diceA</code> … for every Base58 character: {{code:dice.py:prefixes}},
+{{code:dice.py:addresses}}.</p>
+
+<h3>Counting the transactions</h3>
+<p>For each address, {{code:dice.py:address_stats}} reads the confirmed transaction count and the
+total received. A bet and its payout are separate transactions, but both touch the address, so
+the count includes both, plus anything sent to these addresses since. The table is rendered by
+{{code:gallery.py:dice_table}}.</p>
+</section>

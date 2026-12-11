@@ -1,0 +1,41 @@
+<!-- title: An address that eats bitcoin -->
+<!-- summary: 1BitcoinEaterAddressDontSend… Thousands of people ignored the warning in its name. Nobody knows who made it. -->
+<!-- order: 12 -->
+<h1>An address that eats bitcoin</h1>
+<p class="lead">Its name is a warning: <code>1BitcoinEaterAddressDontSendf59kuE</code>. More
+than five thousand transactions have been sent to it anyway.</p>
+
+<p>Nobody knows who first wrote it down. The address circulates on forums and in guides as the
+place to send coins you want to destroy. It is honest about what it does.
+Everything sent there stays there, visible to everyone, as far as anyone can tell owned by no one.</p>
+
+<p>According to mempool.space, it has received 13.42 BTC in 5,726 transactions. It has never
+spent anything, and as long as Bitcoin's cryptography holds, it never will.</p>
+
+<h2>Why would anyone do that?</h2>
+<p>Some senders wanted to prove they had destroyed coins, for a token launch, a bet or a
+promise. Some used it to test wallets. Some wanted to make a point: burning a little bitcoin
+makes everyone else's coins very slightly scarcer. Others clearly sent tiny amounts just to see
+their transaction land in the most famous dead end of the network. And some, probably, were
+mistakes.</p>
+
+<p>Each payment is a small message with no text, saying only: <em>I was here, and I gave this
+up.</em> The address is a monument built entirely out of things people threw away.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: a checksum, not a key</h2>
+<p>The Eater address is made the same way as the <a href="counterparty-burn.html">Counterparty
+burn address</a>: start from the text, decode it from Base58, keep the version byte and the
+20-byte "key hash", and compute a new four-byte checksum. The checksum only affects the last six
+characters, <code>f59kuE</code>.</p>
+<pre class="card"><code>&gt;&gt;&gt; burn_address("1BitcoinEaterAddressDontSend", pad="f")
+'1BitcoinEaterAddressDontSendf59kuE'</code></pre>
+<p>Code: {{code:oddities.py:burn_address}}, {{code:oddities.py:base58check}}. The transaction
+count and total received come from {{code:dice.py:address_stats}}.</p>
+<p>Why is this safe? To spend from the address, you need a public key whose RIPEMD-160 of SHA-256
+equals those 20 bytes, and the private key for it. Bitcoin's security depends on nobody being
+able to do the first step for <em>any</em> address. A matching key almost certainly exists
+somewhere among the 2<sup>256</sup> possible keys; reconstructing the address from its text does
+not rule that out. It only shows that nobody needed a key to make it. If someone ever spends from
+the Eater, it will not be a curiosity. It will mean Bitcoin is broken.</p>
+</section>

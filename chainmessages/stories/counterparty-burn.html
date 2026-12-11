@@ -1,0 +1,59 @@
+<!-- title: 2,130 bitcoins thrown into a hole -->
+<!-- summary: In January 2014 thousands of people sent bitcoin to an address built so that nobody could spend from it. They did it on purpose, and it worked. -->
+<!-- order: 11 -->
+<h1>2,130 bitcoins thrown into a hole</h1>
+<p class="lead">The address reads <code>1CounterpartyXXXXXXXXXXXXXXXUWLpVr</code>. Everything sent
+there is, for all practical purposes, gone forever. In one month, people sent it 2,130 bitcoins.</p>
+
+<p>Bitcoin addresses are normally random-looking strings, derived from a secret key. This one
+is not. It spells a name, then a row of X's, like a line drawn through a cheque. It was not made
+from a key; it was made from words. Somewhere in the vastness of possible keys, one that fits it
+may exist. Finding it would mean breaking the hash functions that protect every bitcoin.</p>
+
+<p>Between 2 January and 3 February 2014, a window of 5,000 blocks, anyone could send bitcoin
+there. In return, a new system called Counterparty credited the sender with its own token, XCP,
+recorded on top of Bitcoin. Earlier senders got more: up to 1,500 XCP per bitcoin at the start,
+falling to 1,000 at the end. When the window closed, about 2,130 BTC had been destroyed, and
+2,648,755 XCP existed.</p>
+
+<h2>Proof of burn</h2>
+<p>The idea was new and a little absurd. Most new tokens of the time were pre-mined by their
+founders or sold for money. Counterparty did neither. The founders kept nothing; the bitcoins
+went to nobody. The only way to get XCP was to give something up, in public, in a way anybody
+could check. It was called <em>proof of burn</em>.</p>
+
+<p>The address is still there and still receives coins: 3,148 transactions and 2,131 BTC in
+total, according to mempool.space. It has never sent a single satoshi. At today's prices, the
+hole is worth a fortune, and every node in the world keeps track of it, forever.</p>
+
+<p>Counterparty itself stored its messages in Bitcoin transactions: token issues, trades and
+bets, using fake multisig keys and OP_RETURN outputs. It was one of the projects that pushed
+Bitcoin's developers into the <a href="op-return-wars.html">OP_RETURN debate</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: how to make an address without a key</h2>
+<p>A legacy Bitcoin address is 25 bytes, written in Base58:</p>
+<pre class="card"><code>version (1 byte: 0x00) | 20-byte hash of a public key | 4-byte checksum</code></pre>
+<p>The checksum is the first four bytes of the double SHA-256 of the first 21 bytes. To make a
+readable address, you work backwards: write the text you want, pad it to full length, decode it
+from Base58, keep the first 21 bytes, and compute a fresh checksum. Only the last few characters
+change. The 20 bytes in the middle now stand where a hash of a public key belongs, but they came
+from text. To spend from the address, someone would have to find a public key that hashes to
+exactly these bytes: a preimage attack on SHA-256 and RIPEMD-160, far beyond any computer.</p>
+<pre class="card"><code>&gt;&gt;&gt; burn_address("1CounterpartyXXXXXXXXXXXXXXX", pad="X")
+'1CounterpartyXXXXXXXXXXXXXXXUWLpVr'</code></pre>
+<p>Padding with X reproduces the real address exactly. Other padding characters give other
+valid addresses that are just as far out of reach. Code: {{code:oddities.py:burn_address}},
+{{code:oddities.py:base58check}}, {{code:oddities.py:base58_decode}}. The address statistics
+come from {{code:dice.py:address_stats}}.</p>
+<p>Compare a real vanity address like Satoshi Dice's <code>1dice…</code> (see
+<a href="satoshi-dice.html">the dice story</a>): it was found by generating keys until one
+happened to match five characters. Matching 28 characters this way would take longer than the
+age of the universe, many times over. So the readable text is strong evidence that the address
+was built from words, not generated from a key.</p>
+<p>It is not a mathematical proof that no key exists. There are about 2<sup>256</sup> private
+keys but only 2<sup>160</sup> possible key hashes, so on average around 2<sup>96</sup> keys
+map to every address, this one included. The burn relies on the same assumption as every other
+bitcoin: that nobody can find such a key. If someone ever did, burned coins would be the least of
+Bitcoin's problems.</p>
+</section>

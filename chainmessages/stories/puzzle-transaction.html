@@ -1,0 +1,46 @@
+<!-- title: 256 locks, waiting to be picked -->
+<!-- summary: In January 2015 an anonymous person locked bitcoin behind 256 keys, each one twice as hard to find as the last. Ten years later, most are still waiting. -->
+<!-- order: 13 -->
+<h1>256 locks, waiting to be picked</h1>
+<p class="lead">One transaction, 256 prizes, each twice as hard as the one before. The person who
+set them up has never been identified.</p>
+
+<p>On 15 January 2015, block 339,085 confirmed a transaction with 256 outputs. The first sent
+0.001 BTC to an address. The second sent 0.002 BTC, the third 0.003, and so on up to 0.256 BTC:
+32.896 BTC in total, then worth about $7,000. There was no message, no website, no explanation.</p>
+
+<p>People soon worked out what it was. The private keys behind these addresses were not random.
+The key for address number <em>n</em> was a number with exactly <em>n</em> bits. Key #1 is 1. Key
+#2 is 2 or 3. Key #3 lies somewhere from 4 to 7. Each step doubles the search. Whoever finds a key
+can take the coins.</p>
+
+<h2>The race</h2>
+<p>The first few dozen fell almost at once to ordinary computers. Then it got slower: weeks,
+months, then years per step. In 2017 the creator came back, moved the coins out of the
+impossibly hard puzzles above #160 and added them to the lower ones, making the prizes about ten
+times larger. They also spent a tiny amount from every fifth address, which publishes that
+address's public key and makes it much easier to attack.</p>
+
+<p>The puzzle has become a public benchmark of how fast the world can search for keys, watched by
+hobbyists, GPU farms and, sometimes, bots waiting to steal a solution as soon as it is broadcast.
+In the original transaction, the outputs from #71 onwards are still unspent, except some whose
+public keys were revealed. Each one is a standing challenge, with the answer hidden somewhere in a
+range of numbers too large to search.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: why every step doubles</h2>
+<p>A Bitcoin private key is a number below about 2<sup>256</sup>. For puzzle <em>n</em>, the key
+lies between 2<sup>n−1</sup> and 2<sup>n</sup> − 1, so there are 2<sup>n−1</sup> candidates. For
+#71 that is about 1.2 × 10<sup>21</sup> keys, each needing an elliptic-curve multiplication and two
+hashes to compare with the address.</p>
+<p>An address only shows a hash of the public key, so the only approach is brute force. Once the
+public key is known, smarter algorithms such as Pollard's kangaroo need only about the square root
+of the range: roughly 2<sup>n/2</sup> steps. That is why the creator's "reveal every fifth key"
+move made #75, #80, #85 and so on fall long before their neighbours.</p>
+<p>The site reads the original transaction and checks which of its 256 outputs have been spent:
+{{code:oddities.py:puzzle_status}}. The amounts confirm the pattern: output <em>n</em> holds
+exactly <em>n</em> × 100,000 satoshis.</p>
+<p class="muted">Spent does not always mean solved: the creator's own transactions also spent some
+outputs. Current balances of the puzzle addresses are higher than the original amounts, because of
+the 2017 top-up.</p>
+</section>

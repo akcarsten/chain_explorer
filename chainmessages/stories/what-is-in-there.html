@@ -1,0 +1,65 @@
+<!-- title: What is really in there -->
+<!-- summary: Researchers combed through every Bitcoin transaction and found more than 1,600 files. Most are harmless. Some are not, and every full node stores them. -->
+<!-- order: 16 -->
+<h1>What is really in there</h1>
+<p class="lead">Every full Bitcoin node keeps a copy of everything anyone ever managed to put in
+the chain. In 2018, a team of researchers set out to find out what that is.</p>
+
+<p>The stories on this site are the bright side: headlines, prayers, a guest book, a white paper,
+a logo. But they are found by looking for them. What do you find if you look at
+<em>everything</em>?</p>
+
+<h2>The inventory</h2>
+<p>Roman Matzutt and colleagues at RWTH Aachen University scanned the whole blockchain, about 251
+million transactions at the time, with detectors for every known way to insert data. Their
+paper, presented at the Financial Cryptography conference in 2018, counts 3,535,855 transactions
+carrying non-financial content: 1.4% of all transactions, 118.53 MiB in total.</p>
+
+<ul>
+<li>86.8% of them used OP_RETURN outputs (see <a href="op-return-wars.html">the OP_RETURN
+wars</a>).</li>
+<li>13.1% were coinbase messages from miners, like the ones in this site's
+<a href="../archive.html">archive</a>.</li>
+<li>Of the data inserted with dedicated tools, about 21.7% came from Apertus and 21.2% from the
+"Satoshi Uploader", the tools behind <a href="on-chain-images.html">the images</a> and
+<a href="whitepaper.html">the white paper</a>.</li>
+</ul>
+
+<p>They recovered more than 1,600 files, over 99% of them text or images.</p>
+
+<h2>The dark corner</h2>
+<p>Among them, the researchers also found content that is clearly objectionable, including links
+to sites with child sexual abuse material, and at least eight files with sexual content. They do
+not reproduce any of it, and neither does this site. The finding raised an uncomfortable
+question: in many countries, merely possessing such material is a crime. What does that mean for
+everyone running a node, who has no choice but to download all of it?</p>
+
+<p>No court has answered that question for Bitcoin. But it is one reason this site never shows a
+decoded file automatically. Every image here has been reviewed by hand before publication, and
+anything that is not on a short allow-list stays offline.</p>
+
+<h2>Still writing</h2>
+<p>The survey was done before <a href="ordinals-wizard.html">Ordinals</a> and Runes. Since then
+they have added many millions of inscriptions and messages, far more than everything before them. The
+inventory of Bitcoin's chain is no longer a research project. It is a moving target.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: every way to write into Bitcoin</h2>
+<p>A 2018 paper by Sward, Vecna and Stonedahl, <em>Data Insertion in Bitcoin's Blockchain</em>,
+sorts the methods into a handful of families. This site has code for most of them:</p>
+<table class="card">
+<thead><tr><th>Method</th><th>Where the data goes</th><th>Code</th></tr></thead>
+<tbody>
+<tr><td>Coinbase</td><td>the miner's free 100-byte script</td><td>{{code:extract.py:text_runs}}</td></tr>
+<tr><td>Fake addresses (P2PKH)</td><td>20 bytes per output, instead of a key hash</td><td>{{code:txdata.py:p2pkh_payload}}</td></tr>
+<tr><td>Fake multisig keys</td><td>up to 3 × 65 bytes per output</td><td>{{code:txdata.py:multisig_payload}}</td></tr>
+<tr><td>OP_RETURN</td><td>an unspendable output, 40 to 100,000 bytes</td><td>{{code:txdata.py:op_return_payload}}</td></tr>
+<tr><td>P2SH and witness scripts</td><td>data in the script revealed when spending</td><td>{{code:oddities.py:inscription}}</td></tr>
+</tbody>
+</table>
+<p>Fake addresses and fake keys are the most harmful for the network: nobody can tell that they
+will never be spent, so every node keeps them in its set of unspent outputs forever. OP_RETURN and
+witness data at least do not have that cost.</p>
+<p>Recovering a file is the easy part. Before anything decoded is published here, it goes through
+a manual review and a hash allow-list: {{code:gallery.py:publish_images}}.</p>
+</section>

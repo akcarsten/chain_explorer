@@ -1,0 +1,82 @@
+﻿<!-- title: A guest book in the blocks -->
+<!-- summary: In 2016 and 2017 the HaoBTC pool filled almost 1,500 blocks with lines from its users: poems, jokes, regrets and a marriage proposal that got an answer. -->
+<!-- order: 8 -->
+<h1>A guest book in the blocks</h1>
+<p class="lead">For eight months, one mining pool let strangers write in its blocks. They wrote
+about love, money, loss and Freddie Mercury.</p>
+
+<p>Most miners stamp their blocks with a name, a tag, sometimes a slogan. Then, in June 2016,
+the blocks of one Chinese pool started to sound like people. A line of classical poetry. A joke
+about losing money. A message to someone who had died. A marriage proposal.</p>
+
+<p>The pool belonged to HaoBTC, a Chinese wallet company later renamed Bixin. From June 2016 to
+February 2017 its blocks carried 1,493 different messages, almost none of them about mining.
+They were written by many different people, mostly in Chinese, but also in English, Latin and
+German. Who they were, and how their words got into the blocks, the chain does not say. Only the
+words remain, each one in a block that took the whole world's mining power to produce.</p>
+
+<h2>Love, answered</h2>
+<p>On 14 June 2016 one block carried a marriage proposal, addressed by name. Seventeen blocks and
+about two hours later, another block from the same pool carried the answer:</p>
+
+{{quote:Zhuang Yuan: YES!}}
+
+<p>Nothing else is known about the couple. Their engagement is recorded in a ledger that tens of
+thousands of computers keep in sync, and will be for as long as Bitcoin runs.</p>
+
+<h2>Poetry and literature</h2>
+{{quote:今夕复何夕，共此灯烛光}}
+<p class="muted">"What night is tonight, that we share the light of this candle?" From a poem by
+Du Fu (8th century), about meeting an old friend after twenty years.</p>
+
+{{quote:我们度过了幸福的一生}}
+<p class="muted">"We had a happy life." A line from Liu Cixin's science-fiction trilogy
+<em>The Three-Body Problem</em>.</p>
+
+{{quote:Tu ne cede malis}}
+<p class="muted">Virgil's <em>Aeneid</em>: "Do not give in to evil, but go against it more boldly."
+A later block from the pool spells out that translation.</p>
+
+<h2>Markets and moods</h2>
+{{quote:爆仓就是最完美的止损}}
+<p class="muted">"Getting liquidated is the perfect stop-loss. — a crazy leek." In Chinese
+investor slang, a "leek" is a small trader who keeps getting cut down by the market.</p>
+
+{{quote:比特币的价值在于它是更好的货币}}
+<p class="muted">"The value of Bitcoin is that it is better money."</p>
+
+{{quote:Satoshi, I hate you. You destroyed and rebuilt my life}}
+
+{{quote:退欧保平安}}
+<p class="muted">"Leave the EU, stay safe." Mined in the days after Britain's EU referendum
+in June 2016.</p>
+
+{{quote:The show must go on. In memory of Freddie Mercury}}
+
+<p>Then, in February 2017, the messages stopped.</p>
+
+<p><a href="../archive.html?q=haobtc">Read all HaoBTC messages in the archive →</a></p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: poetry in 100 bytes</h2>
+<h3>Where the words live</h3>
+<p>Every block starts with a coinbase transaction, which pays the miner. Its input has no coins to
+spend, so its script field, up to 100 bytes, is free for the miner to fill. After the block
+height (required since BIP34) and the pool's own tags, the rest is space for text. The HaoBTC
+messages are all at most 79 bytes long.</p>
+
+<h3>Why Chinese is short</h3>
+<p>The chain stores bytes, not characters. In UTF-8 an English letter takes one byte, but a
+Chinese character takes three. Du Fu's ten-character line above is 30 bytes; a 79-byte limit
+leaves room for about 26 Chinese characters. Classical Chinese, dense with meaning per character,
+turns out to be a good fit.</p>
+
+<h3>Finding them</h3>
+<p>Coinbase scripts mix text with binary data, and the text is not always aligned with the
+script's push operations. So the extractor scans the raw bytes for runs of printable UTF-8
+characters: {{code:extract.py:text_runs}}. It then decides whether a run reads like a sentence or
+like random bytes. For Latin script it checks spaces, word lengths and the share of letters. That
+fails for Chinese, which has no spaces, so any run with at least four Chinese, Japanese or Korean
+characters counts as a message: {{code:extract.py:is_message}}. Lines are attributed to HaoBTC
+when the same coinbase carries the pool's tag: {{code:extract.py:pool_for}}.</p>
+</section>

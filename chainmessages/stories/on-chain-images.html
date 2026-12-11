@@ -1,0 +1,95 @@
+﻿<!-- title: Pictures in a payment network -->
+<!-- summary: Bitcoin has no place for images, so people disguised them as addresses. From an anonymous Bitcoin logo in 2011 to Mandela and the Pale Blue Dot. -->
+<!-- order: 4 -->
+<h1>Pictures in a payment network</h1>
+<p class="lead">Bitcoin was built to move money, not to store pictures. People stored them anyway,
+and once they are in, nobody can ever take them out.</p>
+
+<p>A Bitcoin payment normally goes to an address: 20 bytes that are the fingerprint of someone's
+key. The network never checks whether anyone holds that key. So any 20 bytes, a slice of a
+picture for example, can be "paid" as if they were an address. The coins are gone forever. The
+data stays in every copy of the blockchain, on tens of thousands of computers around the world.</p>
+
+<h2>The logo nobody signed</h2>
+<p>On 13 May 2011, block 123,573 confirmed two odd transactions. They paid tiny amounts to dozens
+of addresses that nobody could ever spend from. Read as text, the first "address" says
+<code>=ybegin line=128 siz</code>. That is the header of
+<a href="https://en.wikipedia.org/wiki/YEnc">yEnc</a>, an encoding invented in 2001 to post
+binary files to Usenet newsgroups. Put the addresses together, decode them, and an 8,776-byte
+picture appears:</p>
+
+{{image:01c6f3c03d}}
+
+<p>The file's checksum still matches after all these years. It is the oldest image we know of in
+Bitcoin. Who put it there, and why they chose a Usenet format, is unknown. Ken Shirriff
+<a href="http://www.righto.com/2014/02/ascii-bernanke-wikileaks-photographs.html">described it</a>
+in 2014. The author never came forward.</p>
+
+<h2>AtomSea &amp; EMBII</h2>
+<p>On 1 December 2013 someone signing as "AtomSea &amp; EMBII" started a chain of transactions,
+each paid for with the change of the one before. Every output carried 20 bytes of a file, behind a
+small header with the file's name and length. The project became
+<a href="https://github.com/HugPuddle/Apertus">Apertus</a>, a tool anyone could use to write
+files into the chain.</p>
+
+<p>Days after Nelson Mandela died, his portrait was written into block 273,536 together with one
+of his quotes:</p>
+
+{{image:a47299ed6d}}
+
+<p>What followed reads like a stranger's scrapbook: scientists and astronauts, NASA images,
+symbols and drawings, test files, and many private photos: couples, children, grandparents,
+memorials. Each one cost real money to store. Each one will outlive the person who stored it.</p>
+
+{{image:d578b92492}}
+{{image:0dc56b4406}}
+{{image:f5bb99f563}}
+
+<p>Some of the files are messages to people who may never see them. There is a heart, sent on
+2 December 2013, with no name attached:</p>
+
+{{image:84b7f977b3}}
+
+<h2>Why you do not see all of them here</h2>
+<p>Anything stored this way can never be deleted. In 2018, researchers from RWTH Aachen
+<a href="https://fc18.ifca.ai/preproceedings/6.pdf">found</a> links to child abuse material and
+private data among the files in the Bitcoin blockchain. Everybody who runs a full node stores them
+too, without knowing it. This site therefore never publishes decoded files automatically. Each image
+was decoded into a private folder and looked at by a person, and only then added to the gallery.
+Private photos of identifiable people and third-party press photos are left out, even though
+they are on the chain.</p>
+
+<p><a href="../gallery.html">See all published files and images →</a></p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: decoding pictures from fake addresses</h2>
+<p>A standard pay-to-public-key-hash (P2PKH) output script is always 25 bytes:</p>
+<pre class="card"><code>76 a9 14 &lt;20 bytes&gt; 88 ac
+OP_DUP OP_HASH160 push(20) &lt;public key hash&gt; OP_EQUALVERIFY OP_CHECKSIG</code></pre>
+<p>The 20-byte hash is what an address encodes. To get the hidden data, parse the raw transaction,
+keep every output whose script has this shape, and join the 20-byte middles in output order:
+{{code:txdata.py:output_scripts}}, {{code:txdata.py:p2pkh_payload}}.</p>
+
+<h3>The logo: yEnc</h3>
+<p>The joined bytes of the two logo transactions are a yEnc block. yEnc adds 42 to every byte (mod
+256). A few bytes that would break a newsgroup post (NUL, line feed, carriage return and
+<code>=</code>) are escaped as <code>=</code> followed by the byte plus 64. Decoding reverses
+both steps: {{code:txdata.py:yenc_decode}}. The trailer line <code>=yend</code> carries a CRC32
+of the file; it matches (<code>a7ac8449</code>).</p>
+
+<h3>Apertus: a header, then the file</h3>
+<p>Apertus payloads start with a file name, a separator, the size, another separator, then the
+raw bytes, for example <code>ouroboros.png&lt;15119/</code>. The separators vary between
+versions, so a regular expression finds them: {{code:artifacts.py:carve_apertus}}. Many files have
+no usable header (it was split across transactions, or stored in a different variant). For those,
+the code searches for image signatures, such as <code>89 50 4E 47</code> for PNG or
+<code>FF D8 FF</code> for JPEG, and tries end markers until Pillow can decode the result:
+{{code:artifacts.py:carve_signatures}}. The Apertus payloads themselves are collected by following
+each chain of transactions from its first one: {{code:chainexplorer/apertus.py:download_from_file}}.</p>
+
+<h3>Review before publishing</h3>
+<p>Every carved file is written to a private folder together with a contact sheet. Nothing is
+published from there automatically. Only images listed in <code>allowlist.json</code> by their
+SHA-256 prefix, after a human has looked at them, are copied to the site:
+{{code:gallery.py:publish_images}}.</p>
+</section>

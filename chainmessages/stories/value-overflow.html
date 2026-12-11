@@ -1,0 +1,53 @@
+<!-- title: The block that was erased -->
+<!-- summary: On 15 August 2010 someone created 184 billion bitcoins out of nothing. Five hours later, Bitcoin rewrote its own history. -->
+<!-- order: 9 -->
+<h1>The block that was erased</h1>
+<p class="lead">For a few hours in 2010, there were 184 billion bitcoins. Then the blockchain
+quietly forgot about them.</p>
+
+<p>On the afternoon of 15 August 2010, Jeff Garzik, one of Bitcoin's early developers, posted a
+short note on the Bitcoin forum: <em>"The 'value out' in this block #74638 is quite
+strange."</em> It was an understatement. A single transaction in that block had two outputs of
+92,233,720,368.54 BTC each. Together, about 184.5 billion bitcoins, nearly 9,000 times the
+21 million that can ever exist.</p>
+
+<p>Nobody had mined them. Nobody had owned them. Someone had found a hole in the rules and
+simply written the numbers down, and every Bitcoin node in the world had checked the block and
+accepted it.</p>
+
+<h2>Five hours</h2>
+<p>Satoshi Nakamoto was still active then. Within about five hours a fix was out: Bitcoin 0.3.10,
+which rejected the block. The miners who upgraded started building a new chain from the block
+before it. The old chain, with the 184 billion coins, still had a head start. For a while two
+versions of Bitcoin's history existed side by side. Then the new chain grew longer, every node
+switched to it, and block 74,638 as it was first mined disappeared.</p>
+
+<p>If you look up block 74,638 today, you find a different block: an ordinary one with three
+transactions. The original survives only in forum posts and old log files. Who made the
+transaction, and whether it was an attack, an experiment or a warning, has never been
+established.</p>
+
+<h2>The only time</h2>
+<p>It is the only time Bitcoin's history was deliberately rewritten to undo a transaction. The
+episode is the reason why "21 million" is not only a promise but a check, hard-coded into every
+node: each output, and the sum of all outputs, must stay below <code>MAX_MONEY</code>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: how 184 billion became less than nothing</h2>
+<p>Bitcoin counts in satoshis, stored as signed 64-bit integers. The largest such number is
+9,223,372,036,854,775,807. Each of the two outputs was 9,223,372,036,854,277,039 satoshis, just
+below that limit. The software checked that no single output was negative, and that the outputs
+did not add up to more than the inputs. But adding the two outputs overflows 64 bits, and the sum
+wraps around to a negative number:</p>
+<pre class="card"><code>  9,223,372,036,854,277,039
++ 9,223,372,036,854,277,039
+= 18,446,744,073,708,554,078   (needs 65 bits)
+→ −997,538 satoshis           (what a 64-bit integer holds)</code></pre>
+<p>A transaction whose outputs sum to −0.01 BTC obviously spends less than it receives, so it
+passed. The same arithmetic in Python, which has unlimited integers, needs an explicit
+wrap-around: {{code:oddities.py:wrap_int64}}.</p>
+<p>The fix added two checks: every output must be between 0 and 21 million BTC, and so must the
+running total. With values capped at 2.1 × 10<sup>15</sup> satoshis, no sum of outputs in a
+block can come close to 2<sup>63</sup> again. The bug is catalogued as
+<a href="https://nvd.nist.gov/vuln/detail/CVE-2010-5139">CVE-2010-5139</a>.</p>
+</section>
