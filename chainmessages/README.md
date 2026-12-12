@@ -20,6 +20,12 @@ python -m http.server 8765 -d chainmessages/site   # preview at http://localhost
 `site/` is plain static HTML/CSS/JS and can be uploaded to any static host
 (e.g. S3 + CloudFront, GitHub Pages, Netlify).
 
+The generated site includes a discovery-led home page, story collections on
+`explore.html`, and a curated historical timeline on `timeline.html`. Story
+pages pair the narrative with a technical deep dive and links to the relevant
+source code. The layout is responsive, with an optional light reading theme
+and reduced-motion support.
+
 ## How it works
 
 - `extract.py` scans each coinbase script for readable UTF-8 runs (skipping the
