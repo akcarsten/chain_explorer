@@ -1,0 +1,31 @@
+<!-- title: Never gonna leave the chain -->
+<!-- summary: One 984-byte transaction hid the lyrics to a pop song in Bitcoin. The chain still has it; this page will not repeat it. -->
+<!-- order: 21 -->
+<h1>Never gonna leave the chain</h1>
+<p class="lead">In November 2013, somebody found a way to make Bitcoin's ledger deliver a
+rickroll. A song built to be catchy became a permanent transaction payload.</p>
+
+<p>Block 268,060 contains a transaction whose OP_RETURN data reconstructs to 984 bytes of
+plain text: the lyrics and structural notes of Rick Astley's “Never Gonna Give You Up.” No
+music file is stored there. No player is needed. The joke works because readers recognize the
+words—and because the record cannot be edited after confirmation.</p>
+
+<p>We won't reproduce the lyrics here. The transaction is enough to verify the story:
+<a href="https://mempool.space/tx/d29c9c0e8e4d2a9790922af73f0b8d51f0bd4bb19940d9cf910ead8fbe85bc9b">open the transaction</a>
+or see its <a href="https://bitcoingraffiti.net/artifact/rickroll-opreturn/">catalogue record</a>.
+An earlier upload test preserved XML metadata from the same internet prank.</p>
+
+<p>It is a small, silly use of a serious public ledger. That is exactly why it endures: the
+chain does not distinguish a financial record from a joke, a dedication or a song. Miners
+decide which valid transactions to include; everyone else inherits the result.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: recover the payload, not the song</h2>
+<p>OP_RETURN begins with script opcode <code>0x6a</code>. Following push operations contain the
+data. Parsing the transaction reveals the payload length and bytes; it does not require
+executing script or extracting an audio file. The site's parser is
+{{code:txdata.py:op_return_payload}}.</p>
+<p>The payload is protected by the transaction's inclusion in the block, not by a signature
+from the songwriter or performer. The on-chain record can prove what bytes were committed and
+when; it does not grant permission to republish copyrighted lyrics.</p>
+</section>

@@ -1,0 +1,49 @@
+<!-- title: The library disguised as addresses -->
+<!-- summary: Sonnet, scripture, science and a wedding dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed. -->
+<!-- order: 18 -->
+<h1>The library disguised as addresses</h1>
+<p class="lead">In late 2011, a strange collection began appearing in Bitcoin: not payments to
+people, but whole works of literature hidden in the very strings that were supposed to identify
+them.</p>
+
+<p>Block 154,965 contains a version of the Emerald Tablet. Block 155,256 carries Shakespeare's
+Sonnet 18. Five days later, block 155,468 begins a copy of the Declaration of Independence.
+Their words were broken into short fragments and disguised as Base58 address text: the same
+alphabet Bitcoin uses for ordinary addresses.</p>
+
+<p>More pages followed. Alice in Wonderland, parts of Newton's <em>Principia</em>, a tribute to
+Euler, a biography of Archimedes, and a wedding dedication all passed through the same narrow
+door. The format made the message visible if you knew to look, but otherwise the outputs looked
+like a messy scattering of payments. Each fragment cost a transaction fee, and the network
+never asked whether anyone could spend the coins.</p>
+<p>One particularly personal dedication appears in block 154,630, split across three
+transactions. The historical catalogue identifies it as a wedding note. We leave the private
+names out; the transaction is a human moment, not a reason to amplify someone's personal
+details.</p>
+
+<p>The books did not all come from one uploader. They were separate acts, written months and
+years apart, in a chain that could not hold a library in any normal sense. Later came excerpts
+from the Mahabharata, reporting from Hong Kong's Umbrella Movement, and the text of Pope Francis's
+encyclical <em>Laudato Si'</em>. The chain preserved the fragments; it did not preserve the
+context that tells us why someone chose each work.</p>
+
+<p>Dates and examples in the
+<a href="https://bitcoingraffiti.net/">Bitcoin Graffiti archive</a> link to their blocks:
+<a href="https://mempool.space/block/154965">154,965</a>,
+<a href="https://mempool.space/block/155256">155,256</a> and
+<a href="https://mempool.space/block/155468">155,468</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: a payment address as a line of type</h2>
+<p>A legacy Bitcoin address is a Base58Check encoding of a version byte, a 20-byte payload and
+a checksum. The alphabet avoids characters easily confused by eye. A user can choose payload
+bytes that, when encoded, produce a readable-looking prefix. By repeating that across outputs,
+the visible address strings become a rough text channel.</p>
+<p>This differs from the later P2PKH file technique: there, arbitrary bytes occupy the 20-byte
+payload and are joined as raw data. Here, the readable material is arranged in the Base58
+representation itself, with digits and letters substituted to satisfy the encoding. The
+site's Base58 decoder is {{code:oddities.py:base58_decode}}; the P2PKH payload parser is
+{{code:txdata.py:p2pkh_payload}}.</p>
+<p>The block proves the outputs were recorded. It does not prove who composed them, whether
+every line is complete, or that a title attributed by an archive is the original source.</p>
+</section>

@@ -1,0 +1,47 @@
+<!-- title: The portrait hidden in block 879,613 -->
+<!-- summary: A miner arranged thousands of payments so a block explorer would reveal a portrait of the incoming president. The picture is real, but where does it live? -->
+<!-- order: 17 -->
+<h1>The portrait hidden in block 879,613</h1>
+<p class="lead">There is no JPEG of Donald Trump in this block. And yet, open the right page and
+there he is: a red, yellow and green portrait assembled from thousands of Bitcoin transactions.</p>
+
+<p>On 17 January 2025, three days before the inauguration, the mining company MARA announced
+that it had made a portrait of the president-elect part of Bitcoin. The image appears when a
+viewer lays out block 879,613 as a mosaic. That block contains 7,396 transactions, selected and
+arranged by the miner that found it.</p>
+
+<p>The trick is not an inscription, a file attachment or a hidden image in one transaction.
+Each transaction is still an ordinary set of inputs and outputs. The picture emerges from how
+the block's entries are arranged and how the viewer draws them. In mempool.space's block view,
+transactions are colored by fee rate; the miner could shape the pattern by choosing and arranging
+transactions with different fee characteristics. Change the viewer, and the portrait may
+disappear. The block itself does not know it is art.</p>
+
+<p>MARA said the block also preserves the U.S. Constitution and Bill of Rights. Its CEO called
+it the “Trump 47” block: a number for the incoming president, who had also been the 45th.
+Bitcoin made room for the gesture without agreeing with it. A miner can choose what to include;
+the chain keeps the choice after the news cycle moves on.</p>
+
+<p>Open <a href="https://mempool.space/block/000000000000000000010c05038d08c742d28a7a248e9d0f94ebe5102f366c8e">block 879,613</a>
+to see the visualization. MARA's <a href="https://x.com/fgthiel/status/1880182358370058551">announcement</a>
+and <a href="https://decrypt.co/301657/donald-trump-face-bitcoin-blockchain-forever">contemporary reporting</a>
+describe what the company intended. A more detailed
+<a href="https://medium.com/coinmonks/donald-trumps-image-on-the-bitcoin-blockchain-11d62333756c">technical account</a>
+examines the block's construction.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: an image made by the viewer</h2>
+<p>There are two different kinds of “image on Bitcoin.” An Ordinals inscription stores image
+bytes in a transaction witness, which a decoder can reconstruct as a file. Block 879,613 is
+different: the intended picture is a pattern in the block's transaction data as a particular
+explorer chooses to visualize it. The sequence and characteristics of transactions make the
+colored mosaic; there is no single image payload to extract.</p>
+<p>The block hash comes from its height via
+{{code:oddities.py:block_hash}}. The site's raw block parser,
+{{code:oddities.py:block_transactions}}, shows how a block is divided into its constituent
+transactions; the image itself is rendered by the explorer, not by this parser. Compare this
+with <a href="ordinals-wizard.html">an actual inscription</a>, where the data body can be read
+back from a witness script.</p>
+<p class="muted">A useful test: the block explorer can draw the portrait, but a generic image
+decoder cannot recover a Trump JPEG from the block.</p>
+</section>

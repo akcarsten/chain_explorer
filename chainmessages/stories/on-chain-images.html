@@ -1,14 +1,16 @@
-﻿<!-- title: Pictures in a payment network -->
-<!-- summary: Bitcoin has no place for images, so people disguised them as addresses. From an anonymous Bitcoin logo in 2011 to Mandela and the Pale Blue Dot. -->
+<!-- title: Files in a payment network -->
+<!-- summary: Bitcoin has no place for files, so people disguised images, poems and sound as transactions. From an anonymous logo to an incomplete moon-landing soundtrack. -->
 <!-- order: 4 -->
-<h1>Pictures in a payment network</h1>
-<p class="lead">Bitcoin was built to move money, not to store pictures. People stored them anyway,
-and once they are in, nobody can ever take them out.</p>
+<h1>Files in a payment network</h1>
+<p class="lead">Bitcoin was built to move money, not to store pictures, poems or sound. People
+stored them anyway, one paid fragment at a time.</p>
 
-<p>A Bitcoin payment normally goes to an address: 20 bytes that are the fingerprint of someone's
-key. The network never checks whether anyone holds that key. So any 20 bytes, a slice of a
-picture for example, can be "paid" as if they were an address. The coins are gone forever. The
-data stays in every copy of the blockchain, on tens of thousands of computers around the world.</p>
+<p>A Bitcoin payment normally goes to an address: 20 bytes that stand in for a key's fingerprint.
+The network does not check whether anyone holds a matching key when it creates the output. So
+any 20 bytes, a slice of a picture for example, can be "paid" as if they were an address. Such
+coins are expected to be inaccessible, though nobody can prove that no matching key exists. The
+data becomes part of the block history. Archival nodes keep that history; pruned nodes may
+discard old blocks while continuing to validate the chain.</p>
 
 <h2>The logo nobody signed</h2>
 <p>On 13 May 2011, block 123,573 confirmed two odd transactions. They paid tiny amounts to dozens
@@ -41,6 +43,11 @@ of his quotes:</p>
 symbols and drawings, test files, and many private photos: couples, children, grandparents,
 memorials. Each one cost real money to store. Each one will outlive the person who stored it.</p>
 
+<p>The archive also attributes the Len Sassaman ASCII tribute in block 138,725 to security
+researcher Dan Kaminsky. That attribution comes from later research, not a signature in the
+transaction: <a href="https://cirosantilli.com/cool-data-embedded-in-the-bitcoin-blockchain/len-sassaman-tribute">one account explains the circumstantial link</a>.
+The block itself preserves the tribute, not the identity of its author.</p>
+
 {{image:d578b92492}}
 {{image:0dc56b4406}}
 {{image:f5bb99f563}}
@@ -50,14 +57,34 @@ memorials. Each one cost real money to store. Each one will outlive the person w
 
 {{image:84b7f977b3}}
 
+<h2>Not just pictures</h2>
+<p>In December 2013, an AtomSea upload placed more than a thousand digits of pi in block
+273,522. A week later another transaction said, simply, “Dear Aliens.” A Rumi poem followed in
+block 274,768, split across three linked transactions; the same poem was broadcast again in
+several nearby blocks. These were not images, but they used the same slow, costly idea:
+break a file into pieces and make the chain itself its index.</p>
+
+<p>Nine months later the payloads grew larger. The archive identifies a 6,187-byte WAV file in block
+318,638. An attempted MP3 of “One Giant Leap for Mankind” is only partly recoverable: the
+archive reports that one chunk in its multi-transaction index is off-chain. A
+file can be permanent in principle and still arrive incomplete.</p>
+
+<p>See <a href="https://mempool.space/block/273522">the pi upload</a>,
+<a href="https://mempool.space/block/274591">the message to aliens</a>,
+<a href="https://mempool.space/block/274768">the poem</a>,
+<a href="https://mempool.space/block/318638">the WAV</a> and
+<a href="https://mempool.space/block/319798">the incomplete MP3 attempt</a>. Their words,
+translations and audio are not reproduced here.</p>
+
 <h2>Why you do not see all of them here</h2>
-<p>Anything stored this way can never be deleted. In 2018, researchers from RWTH Aachen
+<p>Once confirmed, data cannot be edited out of Bitcoin's consensus history. Archival nodes keep
+old block data; pruned nodes may discard it. In 2018, researchers from RWTH Aachen
 <a href="https://fc18.ifca.ai/preproceedings/6.pdf">found</a> links to child abuse material and
-private data among the files in the Bitcoin blockchain. Everybody who runs a full node stores them
-too, without knowing it. This site therefore never publishes decoded files automatically. Each image
-was decoded into a private folder and looked at by a person, and only then added to the gallery.
-Private photos of identifiable people and third-party press photos are left out, even though
-they are on the chain.</p>
+private data among the files in the Bitcoin blockchain. A node operator may store such bytes
+without knowing what they represent. This site therefore never publishes decoded files
+automatically. Each image was decoded into a private folder and looked at by a person, and only
+then added to the gallery. Private photos of identifiable people, sensitive documents and
+third-party press photos are left out, even though they are on the chain.</p>
 
 <p><a href="../gallery.html">See all published files and images →</a></p>
 
@@ -86,6 +113,13 @@ the code searches for image signatures, such as <code>89 50 4E 47</code> for PNG
 <code>FF D8 FF</code> for JPEG, and tries end markers until Pillow can decode the result:
 {{code:artifacts.py:carve_signatures}}. The Apertus payloads themselves are collected by following
 each chain of transactions from its first one: {{code:chainexplorer/apertus.py:download_from_file}}.</p>
+
+<h3>AtomSea: an index and linked fragments</h3>
+<p>AtomSea objects use a root transaction to describe a file and point to data transactions.
+Longer files continue through linked spends, so decoding one transaction is not enough: the
+reader must follow the index and preserve fragment order. This archive documents those examples
+and their verification links, but it does not yet include a general AtomSea decoder in this
+site's build pipeline.</p>
 
 <h3>Review before publishing</h3>
 <p>Every carved file is written to a private folder together with a contact sheet. Nothing is

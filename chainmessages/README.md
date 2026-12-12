@@ -1,8 +1,9 @@
 ﻿# Messages in the Chain (MVP)
 
-A static website about the text and files embedded in Bitcoin: coinbase messages,
-images stored in transactions, the white paper, Satoshi Dice, stories, a searchable
-message archive, and charts of pool tags and protocol votes.
+A static website about the text and artifacts embedded in Bitcoin: coinbase
+messages, transaction-stored files, block-visualization art, an on-chain library,
+the white paper, puzzles, famous transactions, stories, a searchable message
+archive, and charts of pool tags and protocol votes.
 
 ## Build
 
@@ -58,6 +59,9 @@ individuals.
   their hashes, short excerpts and how to decode them.
 - Story placeholders: `{{image:<sha prefix>}}`, `{{tribute}}`, `{{whitepaper}}`,
   `{{dice_table}}`.
+- Research stories distinguish facts verified from the chain from attributions
+  and counts reported by external archives. They link to the relevant blocks,
+  source material, and the code used for the technical deep dives.
 
 ## Hosting
 

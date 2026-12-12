@@ -1,0 +1,42 @@
+<!-- title: A patch wearing Satoshi's name -->
+<!-- summary: In 2013 a code patch entered Bitcoin with Satoshi Nakamoto in its author field. A nearby transaction demonstrated an HTML script tag. Neither was proof of identity. -->
+<!-- order: 24 -->
+<h1>A patch wearing Satoshi's name</h1>
+<p class="lead">The transaction looked like an email from Satoshi. It named a familiar address,
+carried a software patch, and arrived years after Satoshi had disappeared. But a name in a
+message is not a signature.</p>
+
+<p>On 12 August 2013, block 251,718 included a 1,355-byte patch whose header names Satoshi
+Nakamoto as its author. The diff describes a change to an old Bitcoin-related codebase. It
+reads like correspondence from an absent maintainer, preserved in a place no mailing-list
+administrator can delete.</p>
+
+<p>There is a catch: the patch carries no cryptographic signature tying it to Satoshi. Anyone can
+put “Satoshi Nakamoto” in a text field. The chain confirms when the bytes were recorded, not who
+wrote them. The story is not “Satoshi returned”; it is that the blockchain can preserve a
+convincing claim alongside the truth.</p>
+
+<p>Fifty blocks later, another transaction carried a short HTML-and-JavaScript demonstration.
+It was a warning about what happens when a browser treats untrusted text as markup. We do not
+reproduce or execute it here. The lesson is still current: public data can contain active
+content, and a website that displays it must treat it as data.</p>
+
+<p>See <a href="https://mempool.space/block/251718">block 251,718</a>,
+<a href="https://mempool.space/block/251768">block 251,768</a> and the
+<a href="https://news.ycombinator.com/item?id=6202968">contemporaneous discussion</a>.
+The patch is also indexed in the
+<a href="https://bitcoingraffiti.net/artifact/satoshi-email-patch/">Bitcoin Graffiti archive</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: the chain authenticates bytes, not a byline</h2>
+<p>A transaction's scripts and outputs can carry arbitrary-looking data, but the Bitcoin
+protocol does not interpret a patch's “From:” line as identity metadata. A valid transaction
+proves that its inputs were authorized by their locking conditions; it does not prove that
+the author named inside an unrelated payload created it.</p>
+<p>Transaction output scripts are parsed by {{code:txdata.py:output_scripts}} and pushed
+elements by {{code:txdata.py:script_pushes}}. When this site renders untrusted values, it
+escapes them as text rather than interpreting HTML:
+{{code:build_site.py:esc}}. That is why the script demonstration is described, never run.</p>
+<p class="muted">A permanent record can preserve a lie just as faithfully as a fact. The
+signature, not the display name, is what would distinguish them.</p>
+</section>

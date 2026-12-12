@@ -1,0 +1,40 @@
+<!-- title: The primes that carried forbidden code -->
+<!-- summary: Two prime numbers entered Bitcoin in April 2013. Their label came from a legal and political question: can a number itself be contraband? -->
+<!-- order: 20 -->
+<h1>The primes that carried forbidden code</h1>
+<p class="lead">A prime number is indivisible except by itself and one. In April 2013, two such
+numbers were written into Bitcoin—not as mathematics homework, but as a protest about what a
+number could contain.</p>
+
+<p>The first record is in block 230,001 on 6 April. A second appeared two days later in block
+233,620. Public catalogues call them “illegal primes.” Their encoded data is withheld here:
+reconstructing it would reproduce material associated with DeCSS, a program created to decrypt
+DVDs protected by the Content Scramble System.</p>
+
+<p>The phrase “illegal prime” came from a thought experiment that became a real argument.
+If a number can be decoded into a program, is publishing the number different from publishing
+the program? The DeCSS litigation made that tension concrete: code, speech, trade secrets and
+copyright collided in court. A prime can be written on a blackboard. A number that also acts as
+a compact container for controversial instructions asks harder questions.</p>
+
+<p>The blockchain does not label these values, explain their origin or decide the legal
+question. It only records bytes. For the history of the DeCSS cases, see the
+<a href="https://www.eff.org/cases/dvdcca-v-bunner-and-dvdcca-v-pavlovich">Electronic Frontier
+Foundation's case summary</a>. The chain locations are
+<a href="https://mempool.space/block/230001">block 230,001</a> and
+<a href="https://mempool.space/block/233620">block 233,620</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: hiding data in a public-key-shaped slot</h2>
+<p>The first record was stored using bare multisig outputs. A multisig script normally lists
+public keys and a threshold; early data uploaders put arbitrary bytes in those key-sized
+positions instead. The second used public-key-shaped data. Neither script is a mathematical
+prime detector—the prime-number interpretation is a layer of meaning supplied by the uploader
+and later researchers.</p>
+<p>The site's multisig parser is {{code:txdata.py:multisig_payload}}. It can recover payload
+bytes from scripts, but this site deliberately does not reconstruct or publish the withheld
+artifact. For the policy debate, the EFF's case history distinguishes the actual litigation
+from later shorthand about “illegal numbers.”</p>
+<p class="muted">A chain record can make information durable without making its interpretation,
+authorship or legal status self-evident.</p>
+</section>

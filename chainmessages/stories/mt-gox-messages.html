@@ -1,0 +1,41 @@
+<!-- title: Mt. Gox went silent. Bitcoin answered. -->
+<!-- summary: In four February 2014 blocks, the chain filled with farewells, anger, a deliberately dead address and a tiny ASCII seal. -->
+<!-- order: 19 -->
+<h1>Mt. Gox went silent. Bitcoin answered.</h1>
+<p class="lead">For years, Mt. Gox was the exchange many people used to enter Bitcoin. In February
+2014, withdrawals stopped. Then the exchange's name began appearing in the blockchain—not as
+money, but as grief, rage and a joke that nobody could take back.</p>
+
+<p>Mt. Gox halted bitcoin withdrawals on 7 February. On 28 February it filed for bankruptcy
+protection and said about 850,000 BTC were missing; roughly 200,000 BTC were later found in an
+old-format wallet. The chain messages below arrived while the crisis was still unfolding. They
+are reactions, not evidence about the cause of the loss.</p>
+
+<p>On 25 February, block 287,731 carried a 76-byte farewell. Forty-four blocks later, another
+transaction sent a blunt message. The next day, block 287,826 recorded a Base58 address whose
+prefix turned the exchange's name into a burn notice. On 27 February, an 87-byte ASCII image
+appeared in block 288,013: a small seal in the middle of the panic.</p>
+
+<p>These are tiny artifacts beside the exchange's enormous collapse, but they mark the moment
+when a private crisis became public inscription. The messages were not official statements and
+do not explain what happened to customer funds. They are traces of how strangers reacted while
+the story was still unfolding.</p>
+
+<p>See the four records in the
+<a href="https://bitcoingraffiti.net/">Bitcoin Graffiti archive</a>:
+<a href="https://mempool.space/block/287731">block 287,731</a>,
+<a href="https://mempool.space/block/287775">287,775</a>,
+<a href="https://mempool.space/block/287826">287,826</a> and
+<a href="https://mempool.space/block/288013">288,013</a>. For the exchange's financial
+timeline, see <a href="https://chainquery.com/stories/mt-gox">this sourced history</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: four messages, three storage tricks</h2>
+<p>The farewell and angry message use OP_RETURN: an output explicitly marked unspendable, with
+a small data payload. The burn address takes the opposite approach. It looks like an address,
+but its readable prefix was constructed from text rather than derived from a public key. The
+ASCII seal splits its bytes across fake P2PKH outputs.</p>
+<p>Our parsers for these forms are {{code:txdata.py:op_return_payload}},
+{{code:oddities.py:burn_address}} and {{code:txdata.py:p2pkh_payload}}. They recover bytes;
+they cannot tell whether the writer was an exchange customer, a critic or a prankster.</p>
+</section>

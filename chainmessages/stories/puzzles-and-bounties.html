@@ -1,0 +1,37 @@
+<!-- title: The puzzles that left clues on-chain -->
+<!-- summary: A 256-address challenge, a cipher that points to a prize, and wallets offered as bounties: the blockchain became a public noticeboard for mysteries with money attached. -->
+<!-- order: 22 -->
+<h1>The puzzles that left clues on-chain</h1>
+<p class="lead">Some mysteries on Bitcoin are not hidden in the past. They are still open,
+waiting for someone to connect a clue to a prize.</p>
+
+<p>In January 2015, one transaction funded 256 addresses with amounts that rose in sequence.
+It became the <a href="puzzle-transaction.html">Bitcoin puzzle</a>: a public challenge whose
+prizes and status can be checked against the chain. The transaction is the rules board; the
+later spends are its scoreboard.</p>
+
+<p>Other puzzles used different kinds of evidence. The 2019 GSMG.IO challenge linked a chain
+of ciphers to a wallet. In 2020, the Ballet bounty invited people to examine a cold-storage
+card whose encrypted key was exposed, while a Shamir challenge published two shares from a
+five-share scheme. A later treasure hunt tied riddles to a band's music. In 2026, a puzzle
+built around clues from Bitcoin's first block was announced and then marked solved.</p>
+
+<p>Some prizes remain unclaimed; others move, close or are solved. The status changes over
+time, so we avoid quoting a live balance here. The
+<a href="https://writteninbitcoin.com/en/puzzles">puzzle index</a> links each challenge to its
+source record and current state. Every clue is a claim by its author; only the relevant
+transaction and any later spend are public chain evidence.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: the chain proves the record, not the riddle</h2>
+<p>A transaction can prove that someone funded an address, committed a hash or published a
+clue. A later transaction can prove that coins moved. It cannot, by itself, prove who solved
+the puzzle, whether a puzzle setter controls every address, or what off-chain rules were
+intended.</p>
+<p>For the 2015 256-output challenge, this project checks the original transaction and which
+outputs are spent: {{code:oddities.py:puzzle_status}}. That is a status check, not a key
+search. We do not publish private-key recovery instructions or tooling. For other puzzles,
+follow the source index and inspect each referenced transaction independently.</p>
+<p>The mystery is part mathematics, part trust: which clues are authentic, which claims are
+marketing, and what counts as a solution when the only impartial witness is a ledger?</p>
+</section>

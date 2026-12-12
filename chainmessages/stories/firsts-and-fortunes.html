@@ -1,0 +1,62 @@
+<!-- title: Firsts, pizzas and half a million coins -->
+<!-- summary: The first payment, the first famous purchase, a record-breaking transfer and the early miner whose identity may never be known. -->
+<!-- order: 23 -->
+<h1>Firsts, pizzas and half a million coins</h1>
+<p class="lead">Bitcoin's early history is often told as if it were a clean sequence of milestones.
+The chain is stranger: a ten-coin test, two pizzas, a transfer the size of a national budget,
+and a miner whose pattern became a legend.</p>
+
+<h2>Ten coins to Hal</h2>
+<p>On 12 January 2009, block 170 recorded a ten-bitcoin payment from Satoshi Nakamoto to Hal
+Finney. It was the first widely recognized transfer between two people on the network. The
+transaction itself is small; its meaning is enormous. A line of code had crossed the boundary
+from theory to a payment someone else could receive.</p>
+
+<h2>Two pizzas, 10,000 BTC</h2>
+<p>On 22 May 2010, block 57,043 confirmed the transaction associated with Laszlo Hanyecz's
+10,000-bitcoin offer for two pizzas. The transaction is still legible as a payment: one output,
+10,000 BTC. The famous story was assembled from both sides of the event—an online offer and a
+later report—not from a note embedded in the transaction.</p>
+
+<h2>550,000 BTC in one transfer</h2>
+<p>In November 2011, a single transaction moved 550,000 BTC between addresses with no fee.
+The number looked like a fortune leaving one wallet for another, but the chain does not name
+either owner or tell us whether it was a transfer between the same person's accounts. The
+transaction is a ledger fact; the human story remains outside it.</p>
+
+<h2>Who mined the first coins?</h2>
+<p>Researcher Sergio Demian Lerner noticed a repeated pattern in the extra-nonce fields of
+early blocks and estimated that one mining setup may have produced roughly 1.1 million BTC.
+The “Patoshi” pattern is circumstantial: it groups blocks by mining behavior, not by a signed
+identity. It does not prove that Satoshi owned every coin assigned to the pattern.</p>
+
+<p>Other firsts leave marks too. Block 148,744 carried the first visible Namecoin merged-mining
+marker. In 2013, Proof of Existence began anchoring document fingerprints to Bitcoin, so a later
+reader could test whether a file matched a hash without publishing the file itself. Its earliest
+known address-encoded record is in <a href="https://mempool.space/block/238958">block 238,958</a>.
+Together, they show Bitcoin becoming more than a payment log—without settling what it should be
+used for.</p>
+
+<p>Explore the records: <a href="https://mempool.space/block/170">block 170</a>,
+<a href="https://mempool.space/block/57043">57,043</a>,
+<a href="https://mempool.space/block/153509">153,509</a> and
+<a href="https://mempool.space/block/148744">148,744</a>. The pizza transaction is
+<a href="https://mempool.space/tx/a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d">a1075db5…</a>;
+the 550,000 BTC transfer is
+<a href="https://mempool.space/tx/29a3efd3ef04f9153d47a990bd7b048a4b2d213daaa5fb8ed670fb85f13bdbcf">29a3efd3…</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: a transaction is not an attribution</h2>
+<p>A block contains ordered transactions. Each transaction lists inputs that spend earlier
+outputs and new outputs with values and locking scripts. Those facts let us verify the ten BTC,
+10,000 BTC and 550,000 BTC figures directly. They do not reveal a person's name unless other
+evidence connects the addresses to one.</p>
+<p>The site's raw transaction parser returns each output's value and script:
+{{code:txdata.py:output_scripts}}. For the pizza transaction, the direct transaction link
+above is the primary chain evidence. For the Patoshi estimate, see Lerner's
+<a href="https://bitslog.com/2019/04/16/the-return-of-the-deniers-and-the-revenge-of-patoshi/">research</a>
+and its caveats: the pattern is a hypothesis about a miner, not cryptographic proof of a person.
+Proof of Existence makes the same distinction in another way: a timestamped hash can show
+that a matching document existed by a certain time, but the hash does not reveal the document
+or prove who wrote it. The chain can make a claim hard to erase; it cannot make the claim true.</p>
+</section>

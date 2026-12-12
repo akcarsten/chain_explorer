@@ -1,14 +1,15 @@
 <!-- title: The OP_RETURN wars -->
-<!-- summary: 40 bytes, then 80, then 100,000. A decade-long fight over a single setting decides what Bitcoin's blockchain is for. -->
+<!-- summary: 40 bytes, then 80, then 100,000. A decade-long fight over a relay setting decides what Bitcoin's blockchain is for. -->
 <!-- order: 15 -->
 <h1>The OP_RETURN wars</h1>
-<p class="lead">For ten years, Bitcoin's standard rules allowed 80 bytes of free data per
+<p class="lead">For ten years, Bitcoin Core's default relay policy allowed 80 bytes of data per
 transaction. In October 2025 that limit was lifted, and the community split over it.</p>
 
 <p>Every story on this site is about people putting things into a blockchain that was built for
-payments: headlines, prayers, pictures, a white paper. For a long time they had to cheat to do
-it, hiding data in fake addresses and fake keys. Those fake outputs will almost certainly never be
-spent, but no node can know that, so every node has to keep them in memory forever.</p>
+payments: headlines, prayers, pictures, a white paper. For a long time they had to work around
+the relay policy, hiding data in fake addresses and fake keys. Those fake outputs will almost
+certainly never be spent, but no node can know that, so every node has to keep them in its
+unspent-transaction-output set.</p>
 
 <h2>A sanctioned place for data</h2>
 <p>In 2014 Bitcoin Core 0.9 offered a compromise: an output type that starts with
@@ -35,6 +36,21 @@ filters, quickly gained nodes. Developers who had worked together for a
 decade argued in public. The question is the same one Satoshi Dice raised in 2012: is Bitcoin
 money, or a place to write things down forever? This time it was not settled. Both kinds of
 nodes run side by side, and the chain keeps recording whatever the miners include.</p>
+
+<h2>From one sentence to thousands of copies</h2>
+<p>Not every modern OP_RETURN is a note to a future reader. A Bitquery census reports 13,902
+copies of an “over capacity” complaint in 2016, 5,530 wallet-recovery advertisements in 2020,
+3,006 brand-awareness messages for a plant brand in 2025, and 7,289 repeats of a “Pizza Block”
+marker in block 897,813 that same year. It also counted a five-day campaign in March 2026:
+13,062 transactions across 579 blocks and about 0.1014 BTC in fees. The campaign targeted a
+developer; we do not repeat its message. These are figures from an independent census, not
+counts this project has independently reproduced.</p>
+<p>The contrast is the story: the same field can carry a hash, a token message, an advertisement,
+a joke or a campaign of abuse. A larger standard relay limit changes what ordinary nodes forward;
+it does not make the data private, useful or endorsed.</p>
+<p>Sources: the <a href="https://bitcoin.org/en/releases/30.0/">Bitcoin Core 30.0 release notes</a>
+and <a href="https://bitquery.io/investigations/embeddings-in-bitcoin">Bitquery's on-chain census</a>.
+The pizza marker is in <a href="https://mempool.space/block/897813">block 897,813</a>.</p>
 
 <section class="deepdive" id="deep-dive">
 <h2>Deep dive: counting OP_RETURN in a block</h2>
