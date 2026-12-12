@@ -11,11 +11,23 @@ field where a signature would normally go is empty space. Satoshi put a sentence
 
 {{quote:The Times 03/Jan/2009}}
 
-<p>It is the front-page headline of the London newspaper <em>The Times</em> from that morning.
-On the surface it is a timestamp: proof that the block could not have been made before that date,
-so nobody could have secretly mined a head start. But of all the headlines in the world, Satoshi
-picked one about governments rescuing banks. Most readers take it as the reason Bitcoin exists.
-And the choice of a British paper has fuelled guesses about where Satoshi lived ever since.</p>
+<figure class="story-plate headline-exhibit">
+  <div class="paper-slip">
+    <header><cite>The Times</cite><time datetime="2009-01-03">Saturday, 3 January 2009</time></header>
+    <blockquote>Chancellor on brink of second bailout for banks</blockquote>
+  </div>
+  <figcaption><b>The headline Satoshi chose.</b> A typeset excerpt, not a scan of the newspaper.
+    <br><a href="https://www.thetimes03jan2009.com/wp-content/uploads/2017/01/2015_-2_22_-0_-210-1120x629.jpg">See a photograph of the original front page →</a>
+    <br>Photograph hosted by <a href="https://www.thetimes03jan2009.com/gallery/">The Times 03 Jan 2009 collector’s gallery</a>.
+  </figcaption>
+</figure>
+
+<p>The headline matches the front page of London’s <em>The Times</em> dated 3 January 2009.
+Quoting it is consistent with using the news as a timestamp: the block would not ordinarily
+have been made before the headline was known. It does not pin down the exact mining time or
+prove there was no private testing. And of all the headlines available, Satoshi chose one
+about banks being rescued. An editorial comment? A date marker? Possibly both. The bytes
+record the choice, not the reason for it or where Satoshi lived.</p>
 
 <h2>Coins that can never move</h2>
 <p>The 50 bitcoin from block 0 went to the address <code>1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa</code>.
@@ -31,6 +43,15 @@ release? Did block 0 get mined in advance and dated afterwards? Satoshi never sa
 <p>Three days after block 1, on 12 January, block 170 contained the first payment between two
 people: 10 bitcoin from Satoshi to Hal Finney, a cryptographer who had just announced on Twitter
 that he was "Running bitcoin".</p>
+
+<figure class="story-diagram">
+  <figcaption><b>From the first block to the first payment.</b> Dates recorded in the block headers.</figcaption>
+  <ol class="story-steps">
+    <li><b><time datetime="2009-01-03">3 Jan 2009</time></b><span><a href="https://mempool.space/block/0">Block 0</a> · Satoshi leaves the newspaper headline.</span></li>
+    <li><b><time datetime="2009-01-09">9 Jan 2009</time></b><span><a href="https://mempool.space/block/1">Block 1</a> · The next block appears six days later.</span></li>
+    <li><b><time datetime="2009-01-12">12 Jan 2009</time></b><span><a href="https://mempool.space/block/170">Block 170</a> · Hal Finney receives 10 BTC.</span></li>
+  </ol>
+</figure>
 
 <h2>Then nobody spoke</h2>
 <p>Satoshi had shown that a block could carry words. For more than two years nobody followed.
@@ -77,4 +98,14 @@ length = script[7]          # 0x45 = 69
 print(script[8:8 + length].decode())</code></pre>
 <p>The Genesis output is unspendable because block 0 is built into the software rather than
 processed like other blocks, so its output never entered the database of spendable coins.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://www.thetimes03jan2009.com/gallery/">The Times front-page photographs</a> — a collector’s photographs of a physical copy of the 3 January 2009 issue.</li>
+<li><a href="https://mempool.space/block/000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f">Bitcoin block 0</a> — the chain record with the original headline in its coinbase transaction.</li>
+<li><a href="https://satoshi.nakamotoinstitute.org/emails/cryptography/16/">Satoshi’s first release announcement, 8 January 2009</a> — the contemporaneous announcement on the cryptography mailing list.</li>
+<li><a href="https://bitcointalk.org/index.php?topic=155054.0">Hal Finney, “Bitcoin and me”</a> — his firsthand recollection of receiving the first test payment.</li>
+</ul>
 </section>

@@ -66,10 +66,11 @@ def publish_images(site_dir: Path) -> list[dict]:
     return published
 
 
-def image_figure(img: dict, prefix: str = "") -> str:
+def image_figure(img: dict, prefix: str = "", *, story: bool = False) -> str:
+    classes = "tile story-plate" if story else "tile"
     return (
-        f'<figure class="tile"><a href="{prefix}{esc(img["file"])}">'
-        f'<img src="{prefix}{esc(img["file"])}" alt="{esc(img["title"])}" loading="lazy" '
+        f'<figure class="{classes}"><a class="plate-image" href="{prefix}{esc(img["file"])}">'
+        f'<img src="{prefix}{esc(img["file"])}" alt="{esc(img.get("alt", img["title"]))}" loading="lazy" '
         f'width="{img["width"]}" height="{img["height_px"]}"></a>'
         f'<figcaption><b>{esc(img["title"])}</b> · '
         f'<a href="{BLOCK_URL.format(img["height"])}" rel="noopener nofollow">block {img["height"]:,}</a>'
@@ -114,6 +115,25 @@ def dice_rows(data_dir: Path) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
+def dice_chart(rows: list[dict]) -> str:
+    ranked = sorted(rows, key=lambda row: row["tx_count"], reverse=True)[:5]
+    if not ranked or ranked[0]["tx_count"] <= 0:
+        return ""
+    largest = ranked[0]["tx_count"]
+    bars = "".join(
+        '<li><span class="bar-label">'
+        f'<code>{esc(row["address"][:10])}…</code><strong>{row["tx_count"]:,}</strong></span>'
+        f'<span class="bar-track" aria-hidden="true"><span style="width:{row["tx_count"] / largest:.2%}">'
+        '</span></span></li>'
+        for row in ranked
+    )
+    return (
+        '<figure class="story-diagram"><figcaption><b>Most active addresses with the <code>1dice</code> prefix</b>'
+        '<br>Confirmed transactions per address, including payouts and later activity.</figcaption>'
+        f'<ol class="story-bars">{bars}</ol></figure>'
+    )
+
+
 def dice_table(rows: list[dict], top: int = 15) -> str:
     if not rows:
         return '<p class="muted">Run <code>python -m chainmessages.dice</code> to load address statistics.</p>'
@@ -125,7 +145,9 @@ def dice_table(rows: list[dict], top: int = 15) -> str:
         for r in rows[:top]
     )
     return (
-        f"<p><b>{total:,}</b> transactions touched {len(rows)} known <code>1dice…</code> addresses.</p>"
+        f"<p>Across {len(rows)} addresses, the counts sum to <b>{total:,}</b>. A transaction can "
+        "touch more than one of these addresses.</p>"
+        '<div class="story-table" role="region" aria-label="Satoshi Dice address statistics" tabindex="0">'
         "<table><thead><tr><th>Address</th><th>Transactions</th><th>BTC received</th></tr></thead>"
-        f"<tbody>{body}</tbody></table>"
+        f"<tbody>{body}</tbody></table></div>"
     )

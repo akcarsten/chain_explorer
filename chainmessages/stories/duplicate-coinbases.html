@@ -14,6 +14,15 @@ ID.</p>
 after midnight, both start with transaction <code>e3bf3d07…fb468</code>. Two pairs of twins, one
 day, a few hundred blocks apart.</p>
 
+<figure class="story-diagram">
+  <figcaption><b>Four blocks, two transaction IDs.</b> Within each pair, the later reward reused the earlier reward’s ID.</figcaption>
+  <ol class="story-steps">
+    <li><b>First pair</b><span><a href="https://mempool.space/block/91812">91,812</a> → <a href="https://mempool.space/block/91842">91,842</a><br><code>d5d27987…88599</code></span></li>
+    <li><b>Second pair</b><span><a href="https://mempool.space/block/91722">91,722</a> → <a href="https://mempool.space/block/91880">91,880</a><br><code>e3bf3d07…fb468</code></span></li>
+    <li><b>100 BTC unspendable</b><span>The earlier 50 BTC reward in each pair was overwritten in the unspent-output record.</span></li>
+  </ol>
+</figure>
+
 <h2>One ID, one coin</h2>
 <p>Bitcoin's database tracks unspent coins by transaction ID. When the twin arrived, it simply
 overwrote its older sibling. The 50 BTC from the first block of each pair can no longer be
@@ -47,4 +56,12 @@ bytes were identical, and so was the hash.</p>
 modern coinbase starts with it (see the deep dive in
 <a href="genesis.html">The headline in block 0</a>). In Bitcoin Core, the exemption is a function
 called <code>IsBIP30Repeat</code>, which lists the two blocks by height and hash.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://bips.dev/30/">BIP30: Duplicate transactions</a> — the consensus rule against reusing an ID while the earlier transaction still has unspent outputs.</li>
+<li><a href="https://bips.dev/34/">BIP34: Block v2, Height in Coinbase</a> — the spec for including the block height in new coinbases.</li>
+</ul>
 </section>

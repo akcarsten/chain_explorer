@@ -21,7 +21,11 @@ python -m http.server 8765 -d chainmessages/site   # preview at http://localhost
 (e.g. S3 + CloudFront, GitHub Pages, Netlify).
 
 The generated site includes a discovery-led home page, story collections on
-`explore.html`, and a curated historical timeline on `timeline.html`. Story
+`explore.html`, and a historical timeline covering every story on `timeline.html`.
+The home-page timeline uses the same milestones. Add dated events to `TIMELINE`
+in `build_site.py` when adding stories; leave the date empty for an unestablished
+origin rather than guessing. There is no separate Data/dashboard page; charts
+that explain a story remain inside that story. Story
 pages pair the narrative with a technical deep dive and links to the relevant
 source code. The layout is responsive, with an optional light reading theme
 and reduced-motion support.
@@ -38,7 +42,7 @@ and reduced-motion support.
   with `textContent`; messages are never rendered as links.
 - Stories are HTML fragments in `stories/` with `title`, `summary` and `order`
   comments. `{{quote:substring}}` inserts the first matching message;
-  `{{signals_chart}}`, `{{pools_chart}}` and `{{messages_chart}}` insert charts.
+  `{{signals_chart}}` inserts the protocol-signalling chart.
 
 ## Review before publishing
 
@@ -63,11 +67,25 @@ individuals.
   `review/` and `data/cache/` are git-ignored.
 - The white paper PDF and the uploader scripts are not rehosted; the site shows
   their hashes, short excerpts and how to decode them.
-- Story placeholders: `{{image:<sha prefix>}}`, `{{tribute}}`, `{{whitepaper}}`,
-  `{{dice_table}}`.
-- Research stories distinguish facts verified from the chain from attributions
-  and counts reported by external archives. They link to the relevant blocks,
-  source material, and the code used for the technical deep dives.
+- Story placeholders: `{{image:<sha prefix>}}` for a single reviewed image,
+  `{{images:<prefix>,<prefix>,...}}` for a responsive group, `{{tribute}}`,
+  `{{whitepaper}}`, `{{dice_chart}}`, `{{dice_table}}`, and
+  `{{pluto_replay}}` for the extracted Pluto countdown message sequence.
+  Image placeholders only use files already published by the hash allow-list.
+- Some stories show explicit, source-hosted previews (MARA’s post and the
+  Taproot Wizards collection); those images are not copied into the site.
+  Captions link to the source and chain record if a reader blocks remote media.
+- `story-media/` contains editorial images cleared for redistribution. The
+  build copies this directory to `site/story-media/` without fetching anything;
+  reference it from a story as `../story-media/<filename>`. Use captions to
+  state whether a visual is on-chain evidence or historical context, and give
+  the original source, credit, and rights status. Link out to scans that aren't
+  cleared for reuse; a typeset headline is not a facsimile.
+- Place curated references after the deep dive in
+  `<section class="story-sources" id="sources">` with a `Sources &amp; references`
+  heading. Say what each link establishes: chain records show bytes and
+  amounts, while historical attributions and outside counts need their own
+  sources. The build adds a jump link when the section exists.
 
 ## Hosting
 

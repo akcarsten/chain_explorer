@@ -16,6 +16,15 @@ recorded on top of Bitcoin. Earlier senders got more: up to 1,500 XCP per bitcoi
 falling to 1,000 at the end. When the window closed, about 2,130 BTC had been destroyed, and
 2,648,755 XCP existed.</p>
 
+<figure class="story-diagram">
+  <figcaption><b>Two ledgers, one burn.</b> Bitcoin recorded the payment; Counterparty interpreted it.</figcaption>
+  <ol class="story-steps">
+    <li><b>On Bitcoin</b><span>A payment lands at the dedicated burn address.</span></li>
+    <li><b>On Counterparty</b><span>The protocol recognizes qualifying payments inside the 5,000-block window.</span></li>
+    <li><b>In the sender’s balance</b><span>Counterparty credits XCP. Earlier burns earned more XCP per BTC.</span></li>
+  </ol>
+</figure>
+
 <h2>Proof of burn</h2>
 <p>The idea was new and a little absurd. Most new tokens of the time were pre-mined by their
 founders or sold for money. Counterparty did neither. The founders kept nothing; the bitcoins
@@ -56,4 +65,12 @@ keys but only 2<sup>160</sup> possible key hashes, so on average around 2<sup>96
 map to every address, this one included. The burn relies on the same assumption as every other
 bitcoin: that nobody can find such a key. If someone ever did, burned coins would be the least of
 Bitcoin's problems.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://docs.counterparty.io/docs/basics/what-is-the-history-of-counterparty/">Counterparty’s project history</a> — the 2014 burn window, exchange rate and token issuance figures.</li>
+<li><a href="https://mempool.space/address/1CounterpartyXXXXXXXXXXXXXXXUWLpVr">The burn address on Bitcoin</a> — the public payments, including those outside Counterparty’s issuance window.</li>
+</ul>
 </section>

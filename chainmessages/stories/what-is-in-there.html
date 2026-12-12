@@ -2,8 +2,8 @@
 <!-- summary: Researchers combed through every Bitcoin transaction and found more than 1,600 files. Most are harmless. Some are not, and every full node stores them. -->
 <!-- order: 16 -->
 <h1>What is really in there</h1>
-<p class="lead">Every full Bitcoin node keeps a copy of everything anyone ever managed to put in
-the chain. In 2018, a team of researchers set out to find out what that is.</p>
+<p class="lead">An archival Bitcoin node keeps the old blocks, including data that has nothing
+to do with money. In 2018, a team of researchers published an inventory of what it found.</p>
 
 <p>The stories on this site are the bright side: headlines, prayers, a guest book, a white paper,
 a logo. But they are found by looking for them. What do you find if you look at
@@ -15,15 +15,20 @@ million transactions at the time, with detectors for every known way to insert d
 paper, presented at the Financial Cryptography conference in 2018, counts 3,535,855 transactions
 carrying non-financial content: 1.4% of all transactions, 118.53 MiB in total.</p>
 
-<ul>
-<li>86.8% of them used OP_RETURN outputs (see <a href="op-return-wars.html">the OP_RETURN
-wars</a>).</li>
-<li>13.1% were coinbase messages from miners, like the ones in this site's
-<a href="../archive.html">archive</a>.</li>
-<li>Of the data inserted with dedicated tools, about 21.7% came from Apertus and 21.2% from the
+<figure class="story-diagram">
+  <figcaption><b>Where the survey found data.</b> Share of 3,535,855 detected transactions in the
+    2018 study, not share of bytes or of today’s chain. Other methods accounted for less than 0.1%.</figcaption>
+  <ul class="story-bars">
+    <li><div class="bar-label"><a href="op-return-wars.html">OP_RETURN outputs</a><b>86.8%</b></div>
+      <div class="bar-track" aria-hidden="true"><span style="width:86.8%"></span></div></li>
+    <li><div class="bar-label"><a href="../archive.html">Coinbase data</a><b>13.13%</b></div>
+      <div class="bar-track" aria-hidden="true"><span style="width:13.13%"></span></div></li>
+  </ul>
+</figure>
+
+<p>Of the data inserted with dedicated tools, about 21.7% came from Apertus and 21.2% from the
 "Satoshi Uploader", the tools behind <a href="on-chain-images.html">the images</a> and
-<a href="whitepaper.html">the white paper</a>.</li>
-</ul>
+<a href="whitepaper.html">the white paper</a>.</p>
 
 <p>They recovered more than 1,600 files, over 99% of them text or images.</p>
 
@@ -62,4 +67,12 @@ will never be spent, so every node keeps them in its set of unspent outputs fore
 witness data at least do not have that cost.</p>
 <p>Recovering a file is the easy part. Before anything decoded is published here, it goes through
 a manual review and a hash allow-list: {{code:gallery.py:publish_images}}.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://www.comsys.rwth-aachen.de/publication/2018/2018_matzutt_a-quantitative-analysis-of/">Matzutt et al., “A Quantitative Analysis of the Impact of Arbitrary Blockchain Content on Bitcoin” (2018)</a> — the original survey. Section 5 reports the transaction and file counts used here.</li>
+<li><a href="https://ledger.pitt.edu/ojs/index.php/ledger/article/view/101">Sward, Vecna and Stonedahl, “Data Insertion in Bitcoin’s Blockchain” (2018)</a> — a separate technical survey comparing insertion methods.</li>
+</ul>
 </section>

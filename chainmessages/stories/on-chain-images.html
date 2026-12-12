@@ -5,22 +5,21 @@
 <p class="lead">Bitcoin was built to move money, not to store pictures, poems or sound. People
 stored them anyway, one paid fragment at a time.</p>
 
-<p>A Bitcoin payment normally goes to an address: 20 bytes that stand in for a key's fingerprint.
-The network does not check whether anyone holds a matching key when it creates the output. So
-any 20 bytes, a slice of a picture for example, can be "paid" as if they were an address. Such
-coins are expected to be inaccessible, though nobody can prove that no matching key exists. The
-data becomes part of the block history. Archival nodes keep that history; pruned nodes may
-discard old blocks while continuing to validate the chain.</p>
+{{image:01c6f3c03d}}
+
+<p>A Bitcoin payment can lock coins to a 20-byte fingerprint of a public key. The network
+does not check whether anyone holds the matching key when the output is created. So any
+20 bytes, even a slice of a picture, can be put where that fingerprint should go. Archival
+nodes keep the data as part of the block history; pruned nodes can discard old blocks after
+validating them.</p>
 
 <h2>The logo nobody signed</h2>
 <p>On 13 May 2011, block 123,573 confirmed two odd transactions. They paid tiny amounts to dozens
 of addresses that nobody could ever spend from. Read as text, the first "address" says
 <code>=ybegin line=128 siz</code>. That is the header of
 <a href="https://en.wikipedia.org/wiki/YEnc">yEnc</a>, an encoding invented in 2001 to post
-binary files to Usenet newsgroups. Put the addresses together, decode them, and an 8,776-byte
-picture appears:</p>
-
-{{image:01c6f3c03d}}
+binary files to Usenet newsgroups. Put the addresses together and decode them, and the
+8,776-byte logo shown above appears.</p>
 
 <p>The file's checksum still matches after all these years. It is the oldest image we know of in
 Bitcoin. Who put it there, and why they chose a Usenet format, is unknown. Ken Shirriff
@@ -43,19 +42,20 @@ of his quotes:</p>
 symbols and drawings, test files, and many private photos: couples, children, grandparents,
 memorials. Each one cost real money to store. Each one will outlive the person who stored it.</p>
 
-<p>The archive also attributes the Len Sassaman ASCII tribute in block 138,725 to security
-researcher Dan Kaminsky. That attribution comes from later research, not a signature in the
-transaction: <a href="https://cirosantilli.com/cool-data-embedded-in-the-bitcoin-blockchain/len-sassaman-tribute">one account explains the circumstantial link</a>.
-The block itself preserves the tribute, not the identity of its author.</p>
-
-{{image:d578b92492}}
-{{image:0dc56b4406}}
-{{image:f5bb99f563}}
+{{images:d578b92492,0dc56b4406,f5bb99f563}}
 
 <p>Some of the files are messages to people who may never see them. There is a heart, sent on
 2 December 2013, with no name attached:</p>
 
 {{image:84b7f977b3}}
+
+<h2>A portrait made of type</h2>
+<p>Not every picture needed a file format. The Len Sassaman tribute in block 138,725 includes a
+portrait of Ben Bernanke drawn with characters. The archive attributes it to security researcher
+Dan Kaminsky based on <a href="https://cirosantilli.com/cool-data-embedded-in-the-bitcoin-blockchain/len-sassaman-tribute">circumstantial evidence</a>,
+not a signature in the transaction. The block preserves the tribute, not the identity of its author.</p>
+
+{{tribute}}
 
 <h2>Not just pictures</h2>
 <p>In December 2013, an AtomSea upload placed more than a thousand digits of pi in block
@@ -126,4 +126,13 @@ site's build pipeline.</p>
 published from there automatically. Only images listed in <code>allowlist.json</code> by their
 SHA-256 prefix, after a human has looked at them, are copied to the site:
 {{code:gallery.py:publish_images}}.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://www.righto.com/2014/02/ascii-bernanke-wikileaks-photographs.html">Ken Shirriff’s 2014 investigation</a> — a contemporary account of extracting the logo, the tribute and other files.</li>
+<li><a href="https://github.com/HugPuddle/Apertus">Apertus source repository</a> — the original client for one of the formats discussed here.</li>
+<li><a href="https://www.comsys.rwth-aachen.de/publication/2018/2018_matzutt_a-quantitative-analysis-of/">Matzutt et al.’s 2018 research survey</a> — an independent inventory of early files and the methods used to store them.</li>
+</ul>
 </section>

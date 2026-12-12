@@ -2,8 +2,8 @@
 <!-- summary: 40 bytes, then 80, then 100,000. A decade-long fight over a relay setting decides what Bitcoin's blockchain is for. -->
 <!-- order: 15 -->
 <h1>The OP_RETURN wars</h1>
-<p class="lead">For ten years, Bitcoin Core's default relay policy allowed 80 bytes of data per
-transaction. In October 2025 that limit was lifted, and the community split over it.</p>
+<p class="lead">For years, a typical Bitcoin Core node would relay an OP_RETURN message only if
+it fit in roughly 80 bytes. In October 2025, Core changed its default, and the community split over it.</p>
 
 <p>Every story on this site is about people putting things into a blockchain that was built for
 payments: headlines, prayers, pictures, a white paper. For a long time they had to work around
@@ -16,7 +16,8 @@ unspent-transaction-output set.</p>
 <code>OP_RETURN</code>, which marks it as unspendable, followed by up to 40 bytes of data. Nodes
 could forget such outputs immediately. It was a small, controlled outlet, and it made a
 statement: data is tolerated, but only a little. In 2015 Bitcoin Core 0.11 raised the limit to 80
-bytes, and that number held for a decade.</p>
+bytes for a single data push. Core 0.12 expressed the default as 83 bytes including script
+overhead.</p>
 
 <p>Projects built on it anyway. Counterparty (see <a href="counterparty-burn.html">the burn
 story</a>), Omni, which carried the first Tether tokens, timestamping services such as
@@ -27,9 +28,19 @@ OpenTimestamps, and, from the 2024 halving onwards, Runes tokens. In block 900,0
 <p>Meanwhile, <a href="ordinals-wizard.html">Ordinals</a> showed that the 80-byte limit no longer
 stopped anyone: files simply went into the witness instead, and miners could bypass the relay
 rules entirely. In Bitcoin Core 30.0, released on 10 October 2025, the developers raised the
-default limit to 100,000 bytes and allowed several OP_RETURN outputs per transaction. Their
+default to 100,000 bytes across all OP_RETURN output scripts in a transaction and permitted more
+than one such output. The transaction size limit is reached first. Their
 argument: if data is going into the chain anyway, it is better in outputs that nodes can forget
 than in tricks that clog the system.</p>
+
+<figure class="story-diagram">
+  <figcaption><b>Three eras of default relay policy.</b> These are not consensus limits. The early figures are payload sizes; Core 30.0 counts script bytes.</figcaption>
+  <ol class="story-steps">
+    <li><b>2014 · 40 data bytes</b><span>Core 0.9 relays one data output with one push.</span></li>
+    <li><b>2015 · 80 data bytes</b><span>Core 0.11 doubles the default payload allowance.</span></li>
+    <li><b>2025 · 100,000 script bytes</b><span>Core 30.0 counts the aggregate; the transaction size limit takes effect first.</span></li>
+  </ol>
+</figure>
 
 <p>Many users saw it as surrender. Bitcoin Knots, an alternative node software that kept strict
 filters, quickly gained nodes. Developers who had worked together for a
@@ -48,9 +59,6 @@ counts this project has independently reproduced.</p>
 <p>The contrast is the story: the same field can carry a hash, a token message, an advertisement,
 a joke or a campaign of abuse. A larger standard relay limit changes what ordinary nodes forward;
 it does not make the data private, useful or endorsed.</p>
-<p>Sources: the <a href="https://bitcoin.org/en/releases/30.0/">Bitcoin Core 30.0 release notes</a>
-and <a href="https://bitquery.io/investigations/embeddings-in-bitcoin">Bitquery's on-chain census</a>.
-The pizza marker is in <a href="https://mempool.space/block/897813">block 897,813</a>.</p>
 
 <section class="deepdive" id="deep-dive">
 <h2>Deep dive: counting OP_RETURN in a block</h2>
@@ -68,4 +76,14 @@ output script ({{code:txdata.py:output_scripts}}) and classifies OP_RETURN data 
 Existence, exactly 32 bytes for a hash commitment: {{code:oddities.py:op_return_protocol}},
 {{code:oddities.py:op_return_census}}. The parser's transaction count matches the 1,562 reported by
 mempool.space for this block, a good check that every byte was accounted for.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://developer.bitcoin.org/devguide/transactions.html#null-data">Bitcoin Developer Guide: Null Data</a> — the early relay rules and the distinction between payload and script size.</li>
+<li><a href="https://bitcoincore.org/en/releases/30.0/#policy">Bitcoin Core 30.0 release notes</a> — the new default, aggregation across outputs and the surrounding size constraint.</li>
+<li><a href="https://mempool.space/block/900000">Block 900,000</a> — the input to this site’s OP_RETURN census.</li>
+<li><a href="https://bitquery.io/investigations/embeddings-in-bitcoin">Bitquery’s on-chain census</a> — the separately reported campaign counts, including the pizza marker in <a href="https://mempool.space/block/897813">block 897,813</a>.</li>
+</ul>
 </section>

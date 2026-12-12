@@ -21,13 +21,14 @@ when a private crisis became public inscription. The messages were not official 
 do not explain what happened to customer funds. They are traces of how strangers reacted while
 the story was still unfolding.</p>
 
-<p>See the four records in the
-<a href="https://bitcoingraffiti.net/">Bitcoin Graffiti archive</a>:
-<a href="https://mempool.space/block/287731">block 287,731</a>,
-<a href="https://mempool.space/block/287775">287,775</a>,
-<a href="https://mempool.space/block/287826">287,826</a> and
-<a href="https://mempool.space/block/288013">288,013</a>. For the exchange's financial
-timeline, see <a href="https://chainquery.com/stories/mt-gox">this sourced history</a>.</p>
+<figure class="story-diagram">
+  <figcaption><b>Three days of messages.</b> Follow the blocks in order as the exchange went quiet.</figcaption>
+  <ol class="story-steps">
+    <li><b>25 February 2014</b><span><a href="https://mempool.space/block/287731">287,731</a> · Farewell<br><a href="https://mempool.space/block/287775">287,775</a> · An angry reply</span></li>
+    <li><b>26 February 2014</b><span><a href="https://mempool.space/block/287826">287,826</a> · A burn address bearing the exchange’s name.</span></li>
+    <li><b>27 February 2014</b><span><a href="https://mempool.space/block/288013">288,013</a> · A small seal drawn in ASCII.</span></li>
+  </ol>
+</figure>
 
 <section class="deepdive" id="deep-dive">
 <h2>Deep dive: four messages, three storage tricks</h2>
@@ -38,4 +39,12 @@ ASCII seal splits its bytes across fake P2PKH outputs.</p>
 <p>Our parsers for these forms are {{code:txdata.py:op_return_payload}},
 {{code:oddities.py:burn_address}} and {{code:txdata.py:p2pkh_payload}}. They recover bytes;
 they cannot tell whether the writer was an exchange customer, a critic or a prankster.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://www.mtgox.com/img/pdf/20140320-btc-announce.pdf">Mt. Gox’s 20 March 2014 statement (PDF)</a> — the exchange’s own account of the 850,000 BTC estimated missing and the approximately 200,000 BTC it subsequently located.</li>
+<li><a href="https://bitcoingraffiti.net/">Bitcoin Graffiti</a> — the catalogue that identifies these four records as messages. The block links above go to the chain itself.</li>
+</ul>
 </section>

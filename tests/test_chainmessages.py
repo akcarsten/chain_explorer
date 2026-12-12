@@ -116,7 +116,10 @@ def test_only_allowlisted_images_are_published(tmp_path, monkeypatch):
         (review / f"{sha[:16]}.png").write_bytes(data)
         items.append({"sha256": sha, "format": "PNG", "root_tx": "ab", "width": 4, "height": 4, "bytes": len(data)})
     (tmp_path / "artifacts.json").write_text(json.dumps(items))
-    allow = {"images": [{"sha256": items[0]["sha256"][:10], "title": "Allowed"}]}
+    allow = {"images": [{
+        "sha256": items[0]["sha256"][:10], "title": "Allowed", "height": 123,
+        "date": "2009-01-03", "method": "Test", "caption": "A reviewed image.",
+    }]}
     (tmp_path / "allowlist.json").write_text(json.dumps(allow))
     monkeypatch.setattr(gallery, "REVIEW", review)
     monkeypatch.setattr(gallery, "ARTIFACTS", tmp_path / "artifacts.json")
@@ -127,6 +130,138 @@ def test_only_allowlisted_images_are_published(tmp_path, monkeypatch):
     assert [p["title"] for p in published] == ["Allowed"]
     assert [f.name for f in (site / "files").iterdir()] == [f"{items[0]['sha256'][:16]}.png"]
 
+    from chainmessages.build_site import story_images
+
+    allowed_id, private_id = (item["sha256"][:10] for item in items)
+    figures = story_images(
+        "{{images:" + allowed_id + "," + private_id + "}}",
+        {image["sha256"][:10]: image for image in published},
+    )
+    assert 'class="tile story-plate"' in figures
+    assert f'src="../{published[0]["file"]}"' in figures
+    assert private_id not in figures
+    assert "reviewed artwork is unavailable" in story_images("{{image:" + private_id + "}}", {})
+
+
+def test_story_image_group_preserves_editorial_order():
+    from chainmessages.build_site import story_images
+
+    first, second = "0123456789", "abcdef1234"
+    images = {
+        prefix: {"file": f"files/{prefix}.png", "title": "Image", "alt": "Detail & context",
+                 "width": 4, "height_px": 4, "height": 123, "date": "2009-01-03",
+                 "caption": "Caption", "method": "Test", "bytes": 10, "root_tx": "aa"}
+        for prefix in (second, first)
+    }
+    figures = story_images("{{images:0123456789,abcdef1234}}", images)
+    assert figures.startswith('<div class="story-plates">')
+    assert figures.count("<figure") == 2
+    assert figures.index(first) < figures.index(second)
+    assert 'alt="Detail &amp; context"' in figures
+
+
+def test_dice_chart_ranks_counts_and_handles_no_data():
+    chart = gallery.dice_chart([
+        {"address": "1diceSmall", "tx_count": 250},
+        {"address": "1diceLarge", "tx_count": 1000},
+    ])
+    assert chart.index("1diceLarge") < chart.index("1diceSmall")
+    assert "1,000" in chart and "250" in chart
+    assert "width:100.00%" in chart and "width:25.00%" in chart
+    assert gallery.dice_chart([]) == ""
+
+
+def test_story_jumps_only_link_to_present_sections():
+    from chainmessages.build_site import story_jumps
+
+    deep_dive = '<section class="deepdive" id="deep-dive"></section>'
+    sources = '<section class="story-sources" id="sources"></section>'
+    assert story_jumps("") == ""
+    assert story_jumps(deep_dive) == '<a href="#deep-dive">Technical deep dive</a>'
+    assert story_jumps(deep_dive + sources) == (
+        '<a href="#deep-dive">Technical deep dive</a>'
+        '<a href="#sources">Sources &amp; references</a>'
+    )
+
+
+def test_timeline_covers_every_story_in_date_order():
+    import re
+
+    from chainmessages.build_site import TIMELINE, load_stories, timeline_entries
+
+    stories = load_stories()
+    assert {event[4] for event in TIMELINE} == {story["slug"] for story in stories}
+    markup = timeline_entries(stories)
+    assert markup.count('class="timeline-item reveal"') == len(TIMELINE)
+    assert len(TIMELINE) > len(stories)
+    dates = re.findall(r'<time datetime="([^"]+)">', markup)
+    assert dates == sorted(dates)
+    assert markup.index("The first payment") < markup.index("Pizza for bitcoin")
+    assert markup.index("The Pluto countdown begins") < markup.index("New Horizons is at Pluto")
+    assert markup.rindex("Date unknown") > markup.rindex("<time ")
+    assert '<div><b>' in markup
+
+
+def test_timeline_only_links_to_available_stories():
+    from chainmessages.build_site import timeline_entries
+
+    markup = timeline_entries([{"slug": "genesis"}])
+    assert markup.count('href="stories/genesis.html"') == 3
+    assert "whitepaper.html" not in markup
+    assert timeline_entries([]) == ""
+
+
+def test_navigation_has_no_data_dashboard():
+    from chainmessages.build_site import page
+
+    for depth in (0, 1, 3):
+        markup = page("Test", "", depth=depth)
+        assert "dashboard.html" not in markup
+        assert ">Data</a>" not in markup
+        assert f'href="{"../" * depth}archive.html"' in markup
+
+
+def test_pluto_replay_uses_block_order_and_embeds_safe_message_data():
+    from chainmessages.build_site import pluto_replay
+
+    messages = [
+        {
+            "text": "New Horizons is at Pluto.",
+            "first_block": 200,
+            "last_block": 205,
+            "count": 2,
+        },
+        {
+            "text": "New Horizons is 12,000 km to Pluto.</script><script>alert(1)</script>",
+            "first_block": 100,
+            "last_block": 100,
+            "count": 1,
+        },
+        {
+            "text": "</script><script>alert(1)</script>",
+            "first_block": 50,
+            "last_block": 50,
+            "count": 1,
+        },
+    ]
+
+    replay = pluto_replay(messages)
+
+    assert 'max="1"' in replay
+    assert "2 distinct messages across" in replay
+    assert "3 recorded blocks" in replay
+    assert replay.index("12,000 km") < replay.index("at Pluto")
+    assert r"\u003c/script\u003e" in replay
+    assert "alert(1)</script>" not in replay
+
+
+def test_pluto_replay_requires_countdown_messages():
+    import pytest
+
+    from chainmessages.build_site import pluto_replay
+
+    with pytest.raises(ValueError, match="No Pluto countdown messages"):
+        pluto_replay([])
 
 
 def test_numbers_do_not_disqualify_a_sentence():

@@ -14,6 +14,15 @@ of 184,292 bytes, starting with <code>%PDF-1.4</code>.</p>
 Nakamoto announced on a cryptography mailing list in 2008. The copy in the chain is identical, bit for
 bit, to the one on bitcoin.org.</p>
 
+<figure class="story-diagram">
+  <figcaption><b>How a PDF fits inside a payment.</b> A schematic of the recovery process.</figcaption>
+  <ol class="story-steps">
+    <li><b>946 multisig outputs</b><span>Each carries three 65-byte fields that look like public keys.</span></li>
+    <li><b>Join the bytes</b><span>Read the 8-byte header: the file length and its CRC32 checksum.</span></li>
+    <li><b>Recover the PDF</b><span>Keep 184,292 bytes and check that their SHA-256 matches the published copy.</span></li>
+  </ol>
+</figure>
+
 {{whitepaper}}
 
 <h2>The tools, signed "Satoshi Nakamoto"</h2>
@@ -41,7 +50,7 @@ The copy in block 230,009 is beyond any court's reach. As long as one full node 
 does the paper that started it.</p>
 
 <section class="deepdive" id="deep-dive">
-<h2>Deep dive: 946 fake keys and a checksum</h2>
+<h2>Deep dive: 946 multisig outputs and a checksum</h2>
 <p>A bare multisig output script looks like this:</p>
 <pre class="card"><code>51 41 &lt;65 bytes&gt; 41 &lt;65 bytes&gt; 41 &lt;65 bytes&gt; 53 ae
 OP_1 push(65) push(65) push(65) OP_3 OP_CHECKMULTISIG   (1-of-3)</code></pre>
@@ -77,4 +86,13 @@ print(hashlib.sha256(pdf).hexdigest())
 open("bitcoin.pdf", "wb").write(pdf)</code></pre>
 <p>It prints <code>b1674191…f553</code>, the same hash as the copy on
 <a href="https://bitcoin.org/bitcoin.pdf">bitcoin.org</a>.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://satoshi.nakamotoinstitute.org/emails/cryptography/1/">Satoshi’s October 2008 announcement</a> — the original cryptography mailing-list post, years before anyone uploaded the PDF to the chain.</li>
+<li><a href="https://bitcoin.org/bitcoin.pdf">The original white paper (PDF)</a> — the published copy used for the SHA-256 comparison.</li>
+<li><a href="https://mempool.space/tx/54e48e5f5c656b26c3bca14a8c95aa583d07ebe84dde3b7dd4a78f4e4186e713">The white-paper transaction</a> — the 2013 output scripts from which the file is reconstructed.</li>
+</ul>
 </section>

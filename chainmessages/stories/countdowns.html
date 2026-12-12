@@ -18,11 +18,24 @@ voting for 8&nbsp;MB blocks (<code>/BV8000000/</code>) in the middle of the
 <a href="scaling-war.html">scaling war</a>. A pool fighting over Bitcoin's future also found the
 space to track a spacecraft.</p>
 
-{{quote:New Horizons is 837734 km to Pluto}}
-{{quote:New Horizons is 14716 km to Pluto}}
+<figure class="story-plate">
+  <div class="plate-image">
+    <img class="editorial-image" src="../story-media/pluto-new-horizons.jpg" width="720" height="720"
+      alt="Enhanced-color image of Pluto showing the pale, heart-shaped plain against reddish terrain"
+      loading="lazy" decoding="async">
+  </div>
+  <figcaption><b>What the miners were counting down to.</b> New Horizons photographed Pluto on
+    14 July 2015. This enhanced-color image is mission photography, not an on-chain artifact.
+    <a href="https://science.nasa.gov/photojournal/the-rich-color-variations-of-pluto/">NASA image PIA19952</a>.
+    Credit: NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute.
+    <a href="https://www.usgs.gov/media/images/pluto-new-horizons-mvic-enhanced-color-image">Public domain</a>.
+  </figcaption>
+</figure>
 
-<p>806 blocks and 35 million kilometres later, at 13:39 UTC on 14 July, about two hours after
-the closest approach, the countdown reached zero:</p>
+{{pluto_replay}}
+
+<p>About a month later, at 13:39 UTC on 14 July, roughly two hours after
+the closest approach, the first “at Pluto” message appeared:</p>
 
 {{quote:New Horizons is at Pluto}}
 
@@ -52,8 +65,8 @@ discus fish") and protocol votes such as <code>/BV8000000/</code>:
 {{code:extract.py:message_text}}. Messages are then de-duplicated by their lower-case text, and
 for each one the first and last block and the number of blocks are kept:
 {{code:extract.py:extract}}.</p>
-<p>That is how the two stories look so different in the data. Each countdown line is unique,
-because the distance changes, so the countdown shows up as 806 separate messages. The white
+<p>That is how the two stories look so different in the data. Most distance readings differ
+from one another, so the countdown shows up as many separate messages. The white
 rabbit is one message seen in 143 blocks, with a first block of 320,833 and a last block of
 352,052.</p>
 <p>The countdown also exposed a bug. Whether a text run counts as a message is decided by a
@@ -66,4 +79,14 @@ twenty other messages.</p>
 <p>The 25&nbsp;BTC per block is the block subsidy at the time (December 2012 to July 2016),
 not counting fees. Attribution to F2Pool rests on the pool tag and the 🐟 in the text, not on
 payout addresses.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="../archive.html?q=pluto">The decoded Pluto messages</a> — the archive’s English-language entries, with links to their blocks.</li>
+<li><a href="https://science.nasa.gov/mission/new-horizons/">NASA’s New Horizons mission history</a> — dates the actual closest approach to 11:49 UTC, before the miner’s arrival message.</li>
+<li><a href="https://science.nasa.gov/photojournal/the-rich-color-variations-of-pluto/">NASA Photojournal, PIA19952</a> — the original mission image and its camera and processing details.</li>
+<li><a href="https://mempool.space/block/320833">Bitcoin block 320,833</a> and <a href="../archive.html?q=follow%20the%20white%20rabbit">the archive entry</a> — the first rabbit message and its repetition count.</li>
+</ul>
 </section>

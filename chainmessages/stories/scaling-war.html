@@ -36,8 +36,6 @@ still announced their support in words, such as Poolin with <code>poolin.com/tap
 Taproot activated in November 2021 with far less conflict, perhaps because everyone remembered
 the last war.</p>
 
-<p><a href="../dashboard.html">More charts on the dashboard →</a></p>
-
 <section class="deepdive" id="deep-dive">
 <h2>Deep dive: counting votes in free text</h2>
 <p>There is no standard for coinbase votes, so the extractor uses a short list of regular
@@ -60,4 +58,13 @@ here. So the chart measures public statements, not binding votes: a pool could w
 <code>NYA</code> and still set no bit, or the other way round.</p>
 <p>The same tags are removed before deciding whether the rest of the text is a human message, so
 the votes do not flood the archive: see <code>_BOILERPLATE</code> in {{code:extract.py}}.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://bips.dev/16/">BIP16: Pay to Script Hash</a> — records the early <code>/P2SH/</code> coinbase signal and its activation process.</li>
+<li><a href="https://bips.dev/9/">BIP9: Version bits</a> — documents signalling through the block header, which is distinct from the text measured here.</li>
+<li><a href="https://bips.dev/341/">BIP341: Taproot</a> — the specification and deployment record for the later upgrade.</li>
+</ul>
 </section>

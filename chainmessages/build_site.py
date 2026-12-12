@@ -14,6 +14,7 @@ import os
 import re
 from collections import Counter
 from pathlib import Path
+from shutil import copytree
 
 from chainmessages import gallery
 from chainmessages.extract import YEAR_START_HEIGHTS
@@ -21,6 +22,7 @@ from chainmessages.extract import YEAR_START_HEIGHTS
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 STORIES_DIR = ROOT / "stories"
+STORY_MEDIA_DIR = ROOT / "story-media"
 SITE_DIR = ROOT / "site"
 HIDDEN_FILE = ROOT / "hidden.txt"
 
@@ -88,6 +90,47 @@ COLLECTIONS = [
 
 EDITOR_PICKS = [
     "genesis", "trump-47", "whitepaper", "puzzles-and-bounties", "mt-gox-messages", "on-chain-images",
+]
+
+# Dates identify the milestone, not the publication date of the story.
+TIMELINE = [
+    ("2009-01-03", "3 Jan 2009", "The first headline", "A newspaper line appears in block zero.", "genesis"),
+    ("2009-01-09", "9 Jan 2009", "Six days of silence end", "Block 1 follows the Genesis block.", "genesis"),
+    ("2009-01-12", "12 Jan 2009", "The first payment", "Satoshi sends Hal Finney ten bitcoin.", "firsts-and-fortunes"),
+    ("2010-05-22", "22 May 2010", "Pizza for bitcoin", "A 10,000 BTC payment becomes part of Bitcoin folklore.", "firsts-and-fortunes"),
+    ("2010-08-15", "15 Aug 2010", "The block that was erased", "An overflow creates billions of coins; a replacement chain leaves them behind.", "value-overflow"),
+    ("2010-11-14", "14 Nov 2010", "The duplicate rewards", "Two pairs of identical coinbases make 100 BTC unspendable.", "duplicate-coinbases"),
+    ("2011-05-13", "13 May 2011", "An image inside payments", "A Bitcoin logo is encoded using a format familiar from Usenet.", "on-chain-images"),
+    ("2011-07-30", "30 Jul 2011", "A tribute in ASCII", "A memorial to Len Sassaman carries an ASCII portrait of Ben Bernanke.", "on-chain-images"),
+    ("2011-08-05", "5 Aug 2011", "The miners begin to pray", "Eligius starts a Latin litany, one block at a time.", "eligius-prayers"),
+    ("2011-11", "Nov 2011", "Half a million coins move", "A single transaction transfers 550,000 BTC without a fee.", "firsts-and-fortunes"),
+    ("2011-11", "Late 2011", "The address library", "Literature and dedications hide in human-readable addresses.", "address-library"),
+    ("2012", "2012", "The scaling signals begin", "Miners write /P2SH/ into their coinbases to signal support.", "scaling-war"),
+    ("2012", "2012", "The blockchain becomes a casino", "Satoshi Dice turns bets and replies into Bitcoin transactions.", "satoshi-dice"),
+    ("2013-04-06", "6 Apr 2013", "The first forbidden prime", "A number becomes a protest about publishing code.", "illegal-primes"),
+    ("2013-04-06", "6 Apr 2013", "The white paper comes home", "A complete PDF is hidden in fake public keys.", "whitepaper"),
+    ("2013-04-28", "28 Apr 2013", "A second prime", "Another on-chain record blurs the line between numbers and programs.", "illegal-primes"),
+    ("2013-08-12", "12 Aug 2013", "A patch wearing Satoshi's name", "An author field makes a claim that the chain cannot authenticate.", "patch-in-satoshis-name"),
+    ("2013-11", "Nov 2013", "A permanent rickroll", "An OP_RETURN payload brings a familiar internet prank to the ledger.", "rickroll-on-chain"),
+    ("2013-12", "Dec 2013", "The upload era", "Apertus uploads carry images and other files in transaction outputs.", "on-chain-images"),
+    ("2014-01-02", "2 Jan 2014", "Proof of burn", "Counterparty opens its issuance window: give up BTC to receive XCP.", "counterparty-burn"),
+    ("2014-02-25", "25–27 Feb 2014", "Mt. Gox goes silent", "Farewells, anger and an ASCII seal appear during the exchange's collapse.", "mt-gox-messages"),
+    ("2014", "2014", "A sanctioned place for data", "Core 0.9 relays OP_RETURN messages with up to 40 data bytes.", "op-return-wars"),
+    ("2014-09-15", "15 Sep 2014", "Follow the white rabbit", "An unidentified miner begins a message repeated in 143 blocks.", "countdowns"),
+    ("2015-01-15", "15 Jan 2015", "256 locks", "One transaction funds a sequence of increasingly difficult puzzles.", "puzzle-transaction"),
+    ("2015-06-15", "15 Jun 2015", "The Pluto countdown begins", "F2Pool records New Horizons' remaining distance in its blocks.", "countdowns"),
+    ("2015-07-14", "14 Jul 2015", "New Horizons is at Pluto", "The miners' arrival marker follows the spacecraft's closest approach.", "countdowns"),
+    ("2016-06", "Jun 2016", "A guest book in the blocks", "HaoBTC's coinbases fill with messages from strangers.", "haobtc-guestbook"),
+    ("2016-06-14", "14 Jun 2016", "A proposal gets an answer", "Seventeen blocks after a marriage proposal, a coinbase says YES.", "haobtc-guestbook"),
+    ("2017", "2017", "The New York Agreement", "NYA tags record a scaling compromise whose block-size increase never happens.", "scaling-war"),
+    ("2018", "2018", "An inventory of the hidden files", "Researchers report more than 1,600 files in the chain.", "what-is-in-there"),
+    ("2019", "2019 onward", "Riddles with prizes", "Public puzzles connect off-chain clues to funded wallets.", "puzzles-and-bounties"),
+    ("2020-05-11", "11 May 2020", "An answer to the first headline", "F2Pool quotes another bailout headline just before the halving.", "genesis"),
+    ("2021-11", "Nov 2021", "Taproot activates", "The protocol upgrade arrives after a quieter signalling campaign.", "scaling-war"),
+    ("2023-02-01", "1 Feb 2023", "The wizard that filled a block", "An Ordinals image occupies almost an entire block.", "ordinals-wizard"),
+    ("2025", "2025", "A portrait in the block", "Transaction sizes and ordering form the Trump portrait in block 879,613.", "trump-47"),
+    ("2025-10-10", "10 Oct 2025", "The OP_RETURN limit changes", "Core 30.0 changes its default relay policy and reignites the debate.", "op-return-wars"),
+    ("", "Date unknown", "An address that eats bitcoin", "The Eater's creator and origin date remain unestablished.", "eater-address"),
 ]
 
 PALETTE = [
@@ -192,13 +235,13 @@ text-shadow:0 4px 35px #000;transform:rotate(-8deg)}
 .feature-copy{align-self:center;padding:clamp(24px,4vw,48px)}
 .feature-copy h2{font:clamp(2rem,4vw,3rem)/1.05 var(--serif);margin:12px 0}
 .feature-copy p{color:var(--muted)}
-.timeline{position:relative;display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));
+.timeline{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:220px;
 gap:12px;overflow-x:auto;padding:20px 2px 12px}
 .timeline:before{content:"";position:absolute;top:33px;left:8px;right:8px;height:1px;background:var(--line)}
 .timeline-item{position:relative;padding-top:35px;text-decoration:none;color:var(--fg);min-width:150px}
 .timeline-item:before{content:"";position:absolute;top:8px;left:0;width:10px;height:10px;border-radius:50%;
 background:var(--accent);box-shadow:0 0 0 5px var(--bg),0 0 18px var(--accent)}
-.timeline-item time{color:var(--accent);font:12px ui-monospace,Consolas,monospace}
+.timeline-item time,.timeline-item .timeline-date{color:var(--accent);font:12px ui-monospace,Consolas,monospace}
 .timeline-item b{display:block;margin:7px 0;font:1.1rem var(--serif)}
 .timeline-item span{display:block;color:var(--muted);font-size:.85rem}
 .quote-reel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -209,8 +252,10 @@ background:var(--accent);box-shadow:0 0 0 5px var(--bg),0 0 18px var(--accent)}
 .collection-section{padding:30px 0 22px;border-top:1px solid var(--line)}
 .collection-section h2{margin:.4rem 0}.collection-section .lead{font-size:1rem}
 .timeline-page{max-width:900px;margin:40px auto}
-.timeline-page .timeline-item{display:grid;grid-template-columns:110px 1fr;gap:20px;
+.timeline-page .timeline-item{display:grid;grid-template-columns:130px minmax(0,1fr);gap:20px;
 border-left:1px solid var(--line);padding:0 0 30px 28px}
+.timeline-page .timeline-item>div{min-width:0}
+.timeline-page .timeline-item .timeline-description{margin-top:7px}
 .timeline-page .timeline-item:before{top:5px;left:-6px}
 .timeline-page .timeline-item b{margin:0}
 .story-head{max-width:900px;margin:28px auto 42px}
@@ -224,6 +269,7 @@ article>p.lead{font:clamp(1.35rem,2.3vw,1.7rem)/1.5 var(--serif);color:var(--fg)
 max-width:680px;margin:0 0 2.4rem}
 article p,article li{max-width:720px}
 article p{font-size:1.04rem;line-height:1.85}
+article p code{overflow-wrap:anywhere}
 article h2{font:2rem/1.2 var(--serif);margin:3rem 0 1rem}
 article h3{font:1.35rem var(--serif);margin:2.3rem 0 .7rem}
 .story-layout{display:grid;grid-template-columns:minmax(0,760px) 170px;gap:42px;justify-content:center}
@@ -232,7 +278,7 @@ article h3{font:1.35rem var(--serif);margin:2.3rem 0 .7rem}
 .story-rail a:hover{color:var(--accent)}
 .story-end{max-width:760px;margin:50px auto 0;border-top:1px solid var(--line);padding-top:24px}
 .story-end a{text-decoration:none}
-.dd-jump{font-size:.86rem!important;margin:22px 0 28px}
+.dd-jump{display:flex;gap:8px;flex-wrap:wrap;font-size:.86rem;margin:22px 0 28px}
 .dd-jump a{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:4px;text-decoration:none}
 .dd-jump a:hover{border-color:var(--accent)}
 .stats{scroll-margin-top:100px}
@@ -256,13 +302,77 @@ footer.site div{max-width:1180px;margin:auto;padding:24px 28px}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .gallery figure{margin:0}figure.tile img{width:100%;height:auto;max-height:320px;object-fit:contain;
 background:#fff;border-radius:6px}
+.story-plate,.story-diagram{margin:1.8rem 0;padding:clamp(12px,3vw,24px)}
+.story-plate .plate-image{display:grid;place-items:center;padding:14px;background:var(--soft);border-radius:6px}
+.story-plate .plate-image img{display:block;width:auto;max-width:100%;height:auto;max-height:520px;
+object-fit:contain;background:none;border-radius:3px}
+.story-plate figcaption{margin-top:12px;overflow-wrap:anywhere}
+.story-plate figcaption b,.story-diagram figcaption b{color:var(--fg)}
+.story-plate .plate-image img.editorial-image{width:100%;max-height:none}
+.headline-exhibit .paper-slip{background:#f2e8d1;color:#30251a;border-radius:3px;
+padding:clamp(16px,4vw,38px);box-shadow:inset 0 0 35px #58341422}
+.paper-slip header{display:flex;align-items:baseline;justify-content:space-between;gap:8px 18px;
+flex-wrap:wrap;padding-bottom:8px;border-bottom:3px double #755e47}
+.paper-slip cite{font:700 1.2rem var(--serif)}
+.paper-slip time{font:.82rem ui-monospace,Consolas,monospace}
+.paper-slip blockquote{font:700 clamp(1.85rem,4.4vw,3.2rem)/1.04 var(--serif);
+margin:.55em 0 .15em}
+.headline-exhibit figcaption a{display:inline-block;margin-top:7px;font-weight:650}
+.story-plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:1.8rem 0}
+.story-plates .story-plate{margin:0;padding:12px;min-width:0}
+.story-plates .plate-image{aspect-ratio:4/3;padding:8px}
+.story-plates .plate-image img{max-height:100%;min-height:0}
+.source-post{display:block;width:100%;max-width:550px;min-height:625px;aspect-ratio:2/3;
+margin:auto;border:0;border-radius:6px;color-scheme:normal}
+.story-diagram figcaption{margin:0 0 14px}
+.story-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+list-style-position:inside;padding:0;margin:0}
+.story-steps li{border:1px solid var(--line);border-radius:6px;background:var(--soft);padding:12px;
+font-size:.88rem;overflow-wrap:anywhere}
+.story-steps li::marker{color:var(--accent);font:600 .8rem ui-monospace,Consolas,monospace}
+.story-steps b{color:var(--fg);margin-left:.25em}
+.story-steps span{display:block;margin-top:5px;color:var(--muted)}
+.story-bars{margin:0;padding:0 0 0 1.65em}
+.story-bars li{padding-left:4px;margin:0 0 11px}
+.story-bars li:last-child{margin-bottom:0}
+.bar-label{display:flex;gap:4px 12px;justify-content:space-between;flex-wrap:wrap;font-size:.88rem}
+.bar-track,.bar-track span{display:block;height:9px;border-radius:5px;background:var(--soft)}
+.bar-track span{background:var(--accent)}
+.pluto-replay{--replay-line:var(--line)}
+.pluto-journey{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+gap:12px;padding:20px 16px;background:var(--soft);border-radius:7px;
+font:600 .78rem ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.07em}
+.pluto-track{position:relative;height:2px;background:var(--replay-line)}
+.pluto-track-progress{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent);
+transition:width .18s ease}
+.pluto-craft{position:absolute;top:50%;left:0;transform:translate(-50%,-55%);
+color:var(--accent);font-size:1.2rem;line-height:1;transition:left .18s ease}
+.pluto-reading{min-height:126px;padding:20px 6px 12px}
+.pluto-message{margin:0 0 14px!important;font:clamp(1.25rem,3vw,1.9rem)/1.4 ui-monospace,Consolas,monospace;
+overflow-wrap:anywhere}
+.pluto-reading-meta{display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;
+align-items:baseline;color:var(--muted);font-size:.86rem}
+.pluto-reading-meta a{color:var(--fg);text-underline-offset:3px}
+.pluto-controls{display:grid;grid-template-columns:auto minmax(90px,1fr) auto;
+align-items:center;gap:14px}
+.pluto-buttons{display:flex;gap:6px}
+.pluto-buttons button{padding:7px 10px}
+.pluto-slider{width:100%;margin:0;accent-color:var(--accent)}
+.pluto-position{min-width:76px;text-align:right;font: .78rem ui-monospace,Consolas,monospace;
+color:var(--muted)}
+.pluto-note{margin:13px 0 0!important;font-size:.85rem!important;color:var(--muted)}
+.story-table{overflow-x:auto}
 pre.ascii{font:12px/1.15 ui-monospace,Consolas,monospace;overflow-x:auto;margin:0}
 code{font-family:ui-monospace,Consolas,monospace}
-.dd-jump{font-size:.9rem}.dd-jump a{text-decoration:none}
 section.deepdive{margin-top:3rem;border-top:2px solid var(--accent);padding-top:.5rem}
 section.deepdive h2{margin-top:1.2rem}section.deepdive h2:first-child::before{content:"⚙ ";color:var(--accent)}
 section.deepdive pre{overflow-x:auto;font-size:.88rem}
-a.code{white-space:nowrap}a.code code{background:var(--card);border:1px solid var(--line);
+.story-sources{border-top:1px solid var(--line);margin-top:3rem;padding-top:1.2rem}
+.story-sources h2{margin:0 0 .8rem}
+.story-sources ul{padding-left:1.2rem}
+.story-sources li{font-size:.95rem;color:var(--muted);margin:.55rem 0;overflow-wrap:anywhere}
+#deep-dive,#sources{scroll-margin-top:118px}
+a.code{overflow-wrap:anywhere}a.code code{background:var(--card);border:1px solid var(--line);
 border-radius:4px;padding:1px 6px;font-size:.88rem}
 pre.source{font:13px/1.45 ui-monospace,Consolas,monospace;overflow-x:auto;background:var(--card);
 border:1px solid var(--line);border-radius:6px;padding:.5rem 0}
@@ -305,9 +415,14 @@ text-decoration:none;user-select:none}pre.source span.hl{background:rgba(247,147
  .feature-visual{min-height:230px;order:-1}
  .section-head{margin-top:3.5rem;align-items:start}
  .collection-card{min-height:180px}
- .timeline{grid-template-columns:repeat(5,165px)}
- .timeline-page .timeline-item{grid-template-columns:75px 1fr;gap:10px}
+ .timeline{grid-auto-columns:200px}
+ .timeline-page .timeline-item{grid-template-columns:85px minmax(0,1fr);gap:10px;padding-left:18px}
+ .story-plates,.story-steps{grid-template-columns:1fr}
+ .story-plates .plate-image{aspect-ratio:auto;min-height:145px}
+ .pluto-controls{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ .pluto-range{grid-column:1/-1;grid-row:1}
  article>p.lead{font-size:1.35rem}
+ #deep-dive,#sources{scroll-margin-top:145px}
 }
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;
@@ -345,6 +460,83 @@ if (surprise) surprise.addEventListener('click', event => {
   const links = JSON.parse(surprise.dataset.stories);
   location.href = links[Math.floor(Math.random() * links.length)];
 });
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
 """
 
 SOURCE_JS = r"""
@@ -433,7 +625,6 @@ def page(title: str, body: str, depth: int = 0, description: str = "") -> str:
 <header><nav><a class="brand" href="{prefix}index.html">⛓ {SITE_NAME}</a>
 <a href="{prefix}explore.html">Explore</a><a href="{prefix}timeline.html">Timeline</a>
 <a href="{prefix}archive.html">Archive</a><a href="{prefix}gallery.html">Artifacts</a>
-<a href="{prefix}dashboard.html">Data</a>
 <button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
 <main>{body}</main>
 <footer class="site"><div>Data decoded from public Bitcoin transactions.
@@ -657,6 +848,112 @@ def load_stories() -> list[dict]:
     return sorted(stories, key=lambda s: s["order"])
 
 
+def story_images(body: str, images_by_prefix: dict[str, dict]) -> str:
+    def image_figures(match: re.Match) -> str:
+        prefixes = (match.group(1) or match.group(2)).split(",")
+        figures = [
+            gallery.image_figure(images_by_prefix[prefix], prefix="../", story=True)
+            for prefix in prefixes if prefix in images_by_prefix
+        ]
+        if not figures:
+            return '<p class="muted">The reviewed artwork is unavailable in this build.</p>'
+        if len(figures) > 1:
+            return f'<div class="story-plates">{"".join(figures)}</div>'
+        return "".join(figures)
+
+    return re.sub(
+        r"\{\{(?:image:([0-9a-f]{10})|images:([0-9a-f]{10}(?:,[0-9a-f]{10})+))\}\}",
+        image_figures, body,
+    )
+
+
+def story_jumps(body: str) -> str:
+    sections = (
+        ("deep-dive", "Technical deep dive"),
+        ("sources", "Sources &amp; references"),
+    )
+    return "".join(
+        f'<a href="#{anchor}">{label}</a>'
+        for anchor, label in sections if f'id="{anchor}"' in body
+    )
+
+
+def timeline_entries(stories: list[dict]) -> str:
+    slugs = {story["slug"] for story in stories}
+    return "".join(
+        f'<a class="timeline-item reveal" href="stories/{esc(slug)}.html">'
+        + (
+            f'<time datetime="{date}">{esc(label)}</time>'
+            if date else f'<span class="timeline-date">{esc(label)}</span>'
+        )
+        + f'<div><b>{esc(title)}</b><span class="timeline-description">{esc(summary)}</span></div></a>'
+        for date, label, title, summary, slug in sorted(
+            TIMELINE, key=lambda event: event[0] or "9999"
+        )
+        if slug in slugs
+    )
+
+
+def pluto_replay(messages: list[dict]) -> str:
+    rows = sorted(
+        (
+            {
+                key: message[key]
+                for key in ("text", "first_block", "last_block", "count")
+            }
+            for message in messages
+            if "new horizons is " in message["text"].lower()
+            and "pluto" in message["text"].lower()
+        ),
+        key=lambda message: message["first_block"],
+    )
+    if not rows:
+        raise ValueError("No Pluto countdown messages found in the extracted archive")
+
+    payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+    payload = payload.replace("&", r"\u0026").replace("<", r"\u003c").replace(">", r"\u003e")
+    total_blocks = sum(message["count"] for message in rows)
+    return f"""
+<figure class="story-diagram pluto-replay" data-pluto-replay aria-labelledby="pluto-replay-caption">
+  <figcaption id="pluto-replay-caption">
+    <b>Replay the Pluto countdown.</b> {len(rows):,} distinct messages across
+    {total_blocks:,} recorded blocks, in mined order.
+  </figcaption>
+  <div class="pluto-journey" aria-hidden="true">
+    <span>Earth</span>
+    <div class="pluto-track">
+      <span class="pluto-track-progress"></span>
+      <span class="pluto-craft">✦</span>
+    </div>
+    <span>Pluto</span>
+  </div>
+  <div class="pluto-reading" aria-live="polite" aria-atomic="true">
+    <p class="pluto-message" data-message></p>
+    <div class="pluto-reading-meta">
+      <a data-block-link href="https://mempool.space/block/{rows[0]['first_block']}" rel="noopener">Open block</a>
+      <span data-distance></span>
+      <span data-repetition></span>
+    </div>
+  </div>
+  <div class="pluto-controls">
+    <div class="pluto-buttons">
+      <button type="button" data-previous aria-label="Previous message">←</button>
+      <button type="button" data-play aria-label="Play the countdown" aria-pressed="false">Play</button>
+      <button type="button" data-next aria-label="Next message">→</button>
+    </div>
+    <div class="pluto-range">
+      <input class="pluto-slider" type="range" min="0" max="{len(rows) - 1}" value="0"
+        aria-label="Scrub through the Pluto countdown messages">
+    </div>
+    <output class="pluto-position">1 / {len(rows)}</output>
+  </div>
+  <p class="pluto-note">Use the slider to jump between messages, or play the sequence.
+    Spacing shows message order, not elapsed time; gaps mean there was no matching message.</p>
+  <script class="pluto-data" type="application/json">{payload}</script>
+</figure>
+"""
+
+
 def build() -> None:
     messages = json.loads((DATA_DIR / "messages.json").read_text(encoding="utf-8"))
     stats = json.loads((DATA_DIR / "stats.json").read_text(encoding="utf-8"))
@@ -672,6 +969,7 @@ def build() -> None:
                 path.unlink()
     (SITE_DIR / "data").mkdir(parents=True, exist_ok=True)
     (SITE_DIR / "stories").mkdir(exist_ok=True)
+    copytree(STORY_MEDIA_DIR, SITE_DIR / "story-media", dirs_exist_ok=True)
     (SITE_DIR / "style.css").write_text(CSS.strip(), encoding="utf-8")
     public = [
         {k: m[k] for k in ("text", "first_block", "count", "year", "pool")} for m in messages
@@ -680,24 +978,19 @@ def build() -> None:
         json.dumps(public, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
 
-    per_year = Counter(m["year"] for m in messages)
     first_human = next((m for m in messages if m["first_block"] > 0), None)
     images = gallery.publish_images(SITE_DIR)
     images_by_prefix = {img["sha256"][:10]: img for img in images}
     dice = gallery.dice_rows(DATA_DIR)
     charts = {
         "signals_chart": signals_chart(stats),
-        "pools_chart": pools_chart(stats),
-        "messages_chart": bar_chart(
-            [y["year"] for y in stats["years"]],
-            [per_year.get(y["year"], 0) for y in stats["years"]],
-            fmt=lambda v: f"{v:,.0f}",
-        ),
     }
     blocks = {
         "tribute": gallery.tribute_html(),
         "whitepaper": gallery.whitepaper_html(),
+        "dice_chart": gallery.dice_chart(dice),
         "dice_table": gallery.dice_table(dice),
+        "pluto_replay": pluto_replay(messages),
     }
 
     def by_substring(sub: str) -> dict | None:
@@ -794,18 +1087,7 @@ def build() -> None:
         collection_card(collection, index)
         for index, collection in enumerate(COLLECTIONS, 1)
     )
-    timeline_items = [
-        (2009, "The first headline", "A newspaper line appears in block zero.", "genesis"),
-        (2011, "The first known image", "A Bitcoin logo, encoded for Usenet.", "on-chain-images"),
-        (2013, "The white paper", "A PDF hidden in fake public keys.", "whitepaper"),
-        (2015, "256 locks", "A public puzzle, funded one output at a time.", "puzzle-transaction"),
-        (2025, "A portrait in the block", "Thousands of transactions become a picture.", "trump-47"),
-    ]
-    timeline_html = "".join(
-        f'<a class="timeline-item reveal" href="stories/{slug}.html"><time>{year}</time>'
-        f'<b>{esc(title)}</b><span>{esc(summary)}</span></a>'
-        for year, title, summary, slug in timeline_items
-    )
+    timeline_html = timeline_entries(stories)
     home = hero + f"""
 <div class="section-head"><div><p class="eyebrow">Choose your trail</p>
 <h2>Start with what caught your eye.</h2></div><a href="explore.html">All collections →</a></div>
@@ -821,13 +1103,13 @@ def build() -> None:
 
 <div class="section-head"><div><p class="eyebrow">The chain, at a glance</p>
 <h2>A timeline of things left behind.</h2></div><a href="timeline.html">Open the full timeline →</a></div>
+<p class="muted">Scroll across the milestones, or open the full timeline to read them in order.</p>
 <div class="timeline">{timeline_html}</div>
 
 <div class="section-head"><div><p class="eyebrow">Voices from the archive</p>
 <h2>Read the messages in their own words.</h2></div></div>
 <div class="quote-reel">{''.join(message_quote(m) for m in featured[:4])}</div>
-<p><a class="button secondary" href="archive.html">Search {len(messages):,} messages</a>
-<a href="dashboard.html">Explore the data →</a></p>
+<p><a class="button secondary" href="archive.html">Search {len(messages):,} messages</a></p>
 """
     (SITE_DIR / "index.html").write_text(
         page("Bitcoin remembers more than money", home,
@@ -863,11 +1145,11 @@ Every story links to the evidence—and a technical deep dive for readers who wa
         encoding="utf-8",
     )
 
-    # Timeline: selected milestones, each linked to its full story.
+    # Timeline: milestones from every story, including explicitly undated records.
     timeline_page = f"""
 <div class="explore-intro"><p class="eyebrow">2009 — today</p><h1>A chain of moments.</h1>
-<p class="lead">A few blocks, a few turning points. The timeline is a way in, not a complete
-history of everything ever written into Bitcoin.</p></div>
+<p class="lead">Headlines, hidden files, strange transactions and turning points from all
+{len(stories)} investigations. Follow each event to its story and the evidence behind it.</p></div>
 <div class="timeline-page">{timeline_html}</div>
 <p class="muted">Dates and attributions are explained in each story. Open the linked block
 explorer from the story to inspect the chain record.</p>
@@ -894,19 +1176,6 @@ written by anonymous miners; links and claims in them are not endorsed.</p>
 <script>{ARCHIVE_JS}</script>
 """
     (SITE_DIR / "archive.html").write_text(page("Message archive", archive), encoding="utf-8")
-
-    # Dashboard
-    dashboard = f"""
-<h1>Dashboard</h1>
-<p class="lead">What miners wrote into the chain, year by year.</p>
-<figure>{charts['signals_chart']}<figcaption>Share of blocks per difficulty period (2,016 blocks)
-whose coinbase text carries a protocol vote. <a href="stories/scaling-war.html">The story behind it →</a>
-</figcaption></figure>
-<figure>{charts['pools_chart']}<figcaption>Share of blocks per year by pool tag in the coinbase text.
-Untagged blocks include solo miners and pools that did not sign their blocks.</figcaption></figure>
-<figure>{charts['messages_chart']}<figcaption>Unique human-readable messages first seen per year.</figcaption></figure>
-"""
-    (SITE_DIR / "dashboard.html").write_text(page("Dashboard", dashboard), encoding="utf-8")
 
     # Files & images
     excluded = sum(1 for a in gallery.load_artifacts() if a.get("format")) - len(images)
@@ -954,13 +1223,9 @@ Python package.</p>
     (SITE_DIR / "about.html").write_text(page("About", about), encoding="utf-8")
 
     # Stories
-    def image_tag(match: re.Match) -> str:
-        img = images_by_prefix.get(match.group(1))
-        return gallery.image_figure(img, prefix="../") if img else ""
-
     for s in stories:
         body = re.sub(r"\{\{quote:(.*?)\}\}", quote_tag, s["body"])
-        body = re.sub(r"\{\{image:([0-9a-f]{10})\}\}", image_tag, body)
+        body = story_images(body, images_by_prefix)
         for key, svg in charts.items():
             body = body.replace("{{" + key + "}}", f"<figure>{svg}</figure>")
         for key, fragment in blocks.items():
@@ -969,11 +1234,11 @@ Python package.</p>
         story_text = re.sub(r"<[^>]+>", " ", body)
         read_minutes = max(1, (len(re.findall(r"\b[\w'-]+\b", story_text)) + 219) // 220)
         category = collection_for.get(s["slug"], "Field notes")
-        if 'id="deep-dive"' in body:
+        jumps = story_jumps(body)
+        if jumps:
             body = body.replace(
                 "</p>",
-                '</p>\n<p class="dd-jump"><a href="#deep-dive">For the technical reader: '
-                "the deep dive ↓</a></p>",
+                f'</p>\n<div class="dd-jump" role="navigation" aria-label="Story sections">{jumps}</div>',
                 1,
             )
         related = [
@@ -997,7 +1262,7 @@ Python package.</p>
         contents = (
             '<aside class="story-rail"><p class="eyebrow">In this story</p>'
             '<a href="#story-start">The story</a>'
-            '<a href="#deep-dive">Technical deep dive</a>'
+            f'{jumps}'
             '<a href="#related">Related case files</a></aside>'
         )
         story_layout = (

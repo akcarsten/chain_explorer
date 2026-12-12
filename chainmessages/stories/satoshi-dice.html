@@ -31,6 +31,8 @@ more than half of all Bitcoin transactions ever made: over 1.37 million.</p>
 
 <p>The vanity addresses are still there, and so are their transaction counts:</p>
 
+{{dice_chart}}
+
 {{dice_table}}
 
 <p class="muted">Counts are confirmed transactions per address from the mempool.space API, including
@@ -78,4 +80,12 @@ matches per prefix, so the search goes one character deeper, through <code>1dice
 total received. A bet and its payout are separate transactions, but both touch the address, so
 the count includes both, plus anything sent to these addresses since. The table is rendered by
 {{code:gallery.py:dice_table}}.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://en.bitcoin.it/wiki/Satoshi_Dice">Bitcoin Wiki: Satoshi Dice</a> — the historical game rules and address list used for this site’s counts.</li>
+<li><a href="https://www.sec.gov/files/litigation/admin/2014/33-9592.pdf">SEC administrative order, June 2014 (PDF)</a> — the primary source for the share offerings, the sale and the settlement.</li>
+</ul>
 </section>
