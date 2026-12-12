@@ -49,6 +49,7 @@ def test_extract_data():
     assert actual == expected
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("tx_hash, expected_jpg, expected_txt", tx_tests)
 @pytest.mark.skipif(os.name != 'nt', reason="only run on Windows")
 def test_download_file(tmp_path, tx_hash, expected_jpg, expected_txt):

@@ -54,6 +54,7 @@ coverage.xml
 *.cover
 .hypothesis/
 .pytest_cache/
+.ruff_cache/
 
 # Translations
 *.mo
@@ -128,10 +129,10 @@ dmypy.json
 *.gif
 *.bmp
 *.ai
-!/chainmessages/story-media/pluto-new-horizons.jpg
+!/chainmessages/story-media/*
 
-# Development files
-test*.*
+# Large pipeline input; regenerate with `python -m chainmessages.coinbase`
+/coinbase_input_scripts.csv
 
 # Data folders
 /atomsea

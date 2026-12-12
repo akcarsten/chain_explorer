@@ -4,6 +4,7 @@ import hashlib
 import chainexplorer.explorer as exp
 
 
+@pytest.mark.network
 def test_get_latest_block():
 
     latest_block = exp.get_latest_block()
@@ -29,6 +30,7 @@ blockinfo = [
     ('weight', 1140)]
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("key, value", blockinfo)
 def test_get_by_block(key, value):
 
@@ -37,6 +39,7 @@ def test_get_by_block(key, value):
     assert raw_block[key] == value
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("key, value", blockinfo)
 def test_get_by_hash(key, value):
 
@@ -63,6 +66,7 @@ transaction = [
 ]
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("key, value", transaction)
 def test_get_transaction(key, value):
 
@@ -71,6 +75,7 @@ def test_get_transaction(key, value):
     assert tx[key] == value
 
 
+@pytest.mark.network
 def test_get_single_address():
 
     multi_address = exp.get_multi_address('1QF3Dp1AMudu17xT6PopWupGKKhWgP1FSc')
@@ -81,6 +86,7 @@ def test_get_single_address():
     assert multi_address['txs'][0]['hash'] == '78f0e6de0ce007f4dd4a09085e649d7e354f70bc7da06d697b167f353f115b8e'
 
 
+@pytest.mark.network
 def test_collect_messages():
 
     raw_block = exp.get_by_block(0)
@@ -90,6 +96,7 @@ def test_collect_messages():
     assert msgs[1][0].find('130b7105cd6a828e03909a67962') == 29
 
 
+@pytest.mark.network
 @patch('builtins.print')
 def test_show_block_info(mock_print):
 
@@ -99,6 +106,7 @@ def test_show_block_info(mock_print):
     mock_print.assert_called_with('weight: 1140')
 
 
+@pytest.mark.network
 @patch('builtins.print')
 def test_show_transactions(mock_print):
 
@@ -112,6 +120,7 @@ def test_show_transactions(mock_print):
     mock_print.assert_called_with('block_height: 0')
 
 
+@pytest.mark.network
 @patch('builtins.print')
 def test_show_transaction_info(mock_print):
 
@@ -133,6 +142,7 @@ def test_decode_hex_message(key, value):
     assert exp.decode_hex_message(key) == value
 
 
+@pytest.mark.network
 def test_collect_uploaded_data():
 
     raw_tx = exp.get_transaction('6c53cd987119ef797d5adccd76241247988a0a5ef783572a9972e7371c5fb0cc')
@@ -167,6 +177,7 @@ def test_collect_out_scripts():
     assert expected == actual
 
 
+@pytest.mark.network
 def test_collect_multi_out_scripts():
 
     tx_list = [
@@ -184,6 +195,7 @@ def test_collect_multi_out_scripts():
     assert [actual[0], actual[-1]] == expected
 
 
+@pytest.mark.network
 def test_download_data(tmp_path):
 
     file_name = str(tmp_path) + '.pdf'
@@ -206,7 +218,14 @@ coinbase_messages = [
 ]
 
 
+@pytest.mark.network
 @pytest.mark.parametrize("block_number, decoded_message", coinbase_messages)
 def test_decode_coinbase_script(block_number, decoded_message):
 
-    assert exp.decode_coinbase_script(130635) == '\x07Eligius\x021\x0e'
+    assert exp.decode_coinbase_script(block_number) == decoded_message
+
+
+@pytest.mark.network
+def test_get_time_between_blocks():
+
+    assert exp.get_time_between_blocks(0, 1) == 463160

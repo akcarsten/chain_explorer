@@ -1,10 +1,20 @@
-﻿from chainmessages.extract import (
+import hashlib
+import io
+import json
+import zlib
+
+from PIL import Image
+
+from chainmessages import coinbase, gallery
+from chainmessages.artifacts import carve_apertus, carve_signatures
+from chainmessages.extract import (
     block_texts,
     is_message,
     message_text,
     pool_for,
     year_for_height,
 )
+from chainmessages.txdata import script_pushes, uploader_file, yenc_decode
 
 GENESIS = (
     "04ffff001d0104455468652054696d65732030332f4a616e2f32303039204368616e63656c6c6f72"
@@ -49,17 +59,6 @@ def test_pool_and_year_lookup():
 
 
 # --- on-chain files -------------------------------------------------------
-
-import hashlib
-import io
-import json
-import zlib
-
-from PIL import Image
-
-from chainmessages import gallery
-from chainmessages.artifacts import carve_apertus, carve_signatures
-from chainmessages.txdata import script_pushes, uploader_file, yenc_decode
 
 
 def _png(color=(255, 0, 0)) -> bytes:
@@ -318,3 +317,13 @@ def test_op_return_protocols():
     assert op_return_protocol(b"\x6a\x08omni\x00\x00\x00\x00") == "Omni (e.g. Tether)"
     assert op_return_protocol(b"\x6a\x20" + b"\x01" * 32).startswith("32-byte hash")
     assert op_return_protocol(b"\x6a\x05hello") == "readable text"
+
+
+def test_coinbase_download_resumes_after_last_block(tmp_path, monkeypatch):
+    monkeypatch.setattr(coinbase, "coinbase_script", lambda height: f"{height:02x}")
+    path = tmp_path / "scripts.csv"
+    coinbase.download(path, 2)
+    with path.open("ab") as fh:
+        fh.write(b"3,0")  # simulate a write cut off by a hard kill
+    coinbase.download(path, 4)
+    assert path.read_text() == "block,script\n0,00\n1,01\n2,02\n3,03\n4,04\n"

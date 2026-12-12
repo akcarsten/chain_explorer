@@ -18,7 +18,7 @@ May 2011. <URL>/stories/on-chain-images.html
 4/ In 2012 a dice game produced more than half of all Bitcoin transactions.
 How Satoshi Dice filled the blocks: <URL>/stories/satoshi-dice.html
 
-5/ Plus 2,800+ coinbase messages from miners, searchable by year and pool:
+5/ Plus thousands of human-readable coinbase messages, searchable by year and pool:
 <URL>/archive.html
 
 ## X: single posts (one per story)
@@ -34,9 +34,10 @@ How Satoshi Dice filled the blocks: <URL>/stories/satoshi-dice.html
 
 Title: I decoded the messages, images and files people stored in the Bitcoin blockchain
 
-Body: Hobby project. I extracted the readable text from every coinbase and decoded
-the files stored in transactions: the white paper (block 230,009, hash identical
-to bitcoin.org), the Bitcoin logo from 2011, the Len Sassaman tribute, and images
-stored with Apertus. Images of private people and press photos are deliberately
-left out. Everything links to the transaction on mempool.space so you can verify it.
-Feedback and corrections welcome: <URL>
+Body: Hobby project. I built a searchable archive from readable text heuristically
+extracted from coinbase scripts, and decoded files stored in transactions: the
+white paper (block 230,009, hash identical to bitcoin.org), the Bitcoin logo from
+2011, the Len Sassaman tribute, and images stored with Apertus. Images of private
+people and press photos are deliberately left out. Stories link to transactions
+on mempool.space so you can verify the evidence. Feedback and corrections welcome:
+<URL>

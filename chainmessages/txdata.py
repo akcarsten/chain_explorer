@@ -17,7 +17,8 @@ CACHE_DIR = ROOT / "data" / "cache"
 API = "https://mempool.space/api"
 
 
-def _get(url: str) -> bytes:
+def get(url: str) -> bytes:
+    """GET a URL, retrying transient network errors."""
     for attempt in range(3):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "chainmessages"})
@@ -34,7 +35,7 @@ def cached(name: str, url: str) -> bytes:
     path = CACHE_DIR / name
     if path.exists():
         return path.read_bytes()
-    data = _get(url)
+    data = get(url)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
     time.sleep(0.3)

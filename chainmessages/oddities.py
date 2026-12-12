@@ -14,10 +14,9 @@ import json
 from collections import Counter
 
 from chainmessages import txdata
-from chainmessages.dice import address_stats
+from chainmessages.dice import BASE58, address_stats
 
 OUT = txdata.ROOT / "data" / "oddities.json"
-BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 PUZZLE_TX = "08389f34c98c606322740c0be6a7125d9860bb8d5cb182c02f98461e5fa6cd15"
 INSCRIPTION_0_TX = "6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799"

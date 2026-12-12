@@ -8,16 +8,15 @@ Output: chainmessages/site/ (open index.html or serve with
 from __future__ import annotations
 
 import ast
-import html
 import json
 import os
 import re
-from collections import Counter
 from pathlib import Path
 from shutil import copytree
 
 from chainmessages import gallery
 from chainmessages.extract import YEAR_START_HEIGHTS
+from chainmessages.gallery import esc
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -29,9 +28,8 @@ HIDDEN_FILE = ROOT / "hidden.txt"
 SITE_NAME = "Messages in the Chain"
 EXPLORER_BLOCK_URL = "https://mempool.space/block/{}"
 # Deep-dive code links. By default the referenced source files are published
-# with the site under code/, so the links always match the built code. Once the
-# code is pushed, set e.g.
-# CHAINMESSAGES_CODE_URL=https://github.com/akcarsten/block_explorer/blob/master/{}
+# with the site under code/, so the links always match the built code. Set e.g.
+# CHAINMESSAGES_CODE_URL=https://github.com/akcarsten/chain_explorer/blob/master/{}
 # to link to GitHub instead.
 CODE_URL = os.environ.get("CHAINMESSAGES_CODE_URL", "")
 CODE_FILES: set[Path] = set()
@@ -245,9 +243,7 @@ background:var(--accent);box-shadow:0 0 0 5px var(--bg),0 0 18px var(--accent)}
 .timeline-item b{display:block;margin:7px 0;font:1.1rem var(--serif)}
 .timeline-item span{display:block;color:var(--muted);font-size:.85rem}
 .quote-reel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:30px 0}
-.stat,.card{border-radius:7px}.stat{background:var(--card);border:1px solid var(--line);padding:16px}
-.stat b{display:block;font:1.65rem var(--serif);color:var(--accent)}.stat span{color:var(--muted);font-size:.83rem}
+.card{border-radius:7px}
 .explore-intro{max-width:760px;margin:0 auto 3rem;text-align:center}
 .collection-section{padding:30px 0 22px;border-top:1px solid var(--line)}
 .collection-section h2{margin:.4rem 0}.collection-section .lead{font-size:1rem}
@@ -604,10 +600,6 @@ $('more').addEventListener('click', () => render(false));
 """
 
 
-def esc(value: object) -> str:
-    return html.escape(str(value), quote=True)
-
-
 def page(title: str, body: str, depth: int = 0, description: str = "") -> str:
     prefix = "../" * depth
     desc = description or (
@@ -700,68 +692,16 @@ def message_quote(m: dict, depth: int = 0) -> str:
 
 # ---------------------------------------------------------------- charts
 
-def bar_chart(labels: list, values: list[float], height: int = 260, fmt=str) -> str:
-    width, pad_l, pad_b, pad_t = 900, 50, 30, 20
-    vmax = max(values) or 1
-    bw = (width - pad_l - 10) / len(values)
-    parts = [f'<svg viewBox="0 0 {width} {height}" role="img">']
-    for frac in (0, 0.5, 1):
-        y = height - pad_b - frac * (height - pad_b - pad_t)
-        parts.append(
-            f'<line x1="{pad_l}" x2="{width}" y1="{y:.1f}" y2="{y:.1f}" stroke="#2a2f3a"/>'
-            f'<text x="{pad_l - 6}" y="{y + 4:.1f}" fill="#9aa0a6" font-size="12" '
-            f'text-anchor="end">{esc(fmt(vmax * frac))}</text>'
-        )
-    for i, (label, v) in enumerate(zip(labels, values)):
-        h = v / vmax * (height - pad_b - pad_t)
-        x = pad_l + i * bw
-        parts.append(
-            f'<rect x="{x + 3:.1f}" y="{height - pad_b - h:.1f}" width="{bw - 6:.1f}" '
-            f'height="{h:.1f}" fill="#f7931a"><title>{esc(label)}: {esc(fmt(v))}</title></rect>'
-            f'<text x="{x + bw / 2:.1f}" y="{height - 10}" fill="#9aa0a6" font-size="12" '
-            f'text-anchor="middle">{esc(label)}</text>'
-        )
-    parts.append("</svg>")
-    return "".join(parts)
-
-
-def stacked_chart(labels: list, series: dict[str, list[float]], height: int = 320) -> str:
-    width, pad_l, pad_b, pad_t = 900, 50, 30, 10
-    n = len(labels)
-    bw = (width - pad_l - 10) / n
-    parts = [f'<svg viewBox="0 0 {width} {height}" role="img">']
-    for frac in (0, 0.5, 1):
-        y = height - pad_b - frac * (height - pad_b - pad_t)
-        parts.append(
-            f'<line x1="{pad_l}" x2="{width}" y1="{y:.1f}" y2="{y:.1f}" stroke="#2a2f3a"/>'
-            f'<text x="{pad_l - 6}" y="{y + 4:.1f}" fill="#9aa0a6" font-size="12" '
-            f'text-anchor="end">{int(frac * 100)}%</text>'
-        )
-    for i in range(n):
-        x = pad_l + i * bw
-        y = height - pad_b
-        for j, (name, values) in enumerate(series.items()):
-            h = values[i] * (height - pad_b - pad_t)
-            y -= h
-            parts.append(
-                f'<rect x="{x + 3:.1f}" y="{y:.1f}" width="{bw - 6:.1f}" height="{h:.1f}" '
-                f'fill="{PALETTE[j % len(PALETTE)]}"><title>{esc(labels[i])} · {esc(name)}: '
-                f"{values[i]:.0%}</title></rect>"
-            )
-        parts.append(
-            f'<text x="{x + bw / 2:.1f}" y="{height - 10}" fill="#9aa0a6" font-size="12" '
-            f'text-anchor="middle">{esc(labels[i])}</text>'
-        )
-    parts.append("</svg>")
-    return "".join(parts) + legend(list(series))
-
-
 def line_chart(xs: list[int], series: dict[str, list[float]], x_ticks: dict[int, str],
                height: int = 320) -> str:
     width, pad_l, pad_b, pad_t = 900, 50, 30, 10
     xmin, xmax = min(xs), max(xs)
-    sx = lambda x: pad_l + (x - xmin) / (xmax - xmin or 1) * (width - pad_l - 10)
-    sy = lambda v: height - pad_b - v * (height - pad_b - pad_t)
+    def sx(x: float) -> float:
+        return pad_l + (x - xmin) / (xmax - xmin or 1) * (width - pad_l - 10)
+
+    def sy(v: float) -> float:
+        return height - pad_b - v * (height - pad_b - pad_t)
+
     parts = [f'<svg viewBox="0 0 {width} {height}" role="img">']
     for frac in (0, 0.5, 1):
         parts.append(
@@ -803,25 +743,6 @@ def signals_chart(stats: dict) -> str:
         h: str(year) for year, h in YEAR_START_HEIGHTS if h <= xs[-1] and year % 2 == 1
     }
     return line_chart(xs, series, ticks)
-
-
-def pools_chart(stats: dict, top: int = 10) -> str:
-    years = [y for y in stats["years"] if y["year"] >= 2011]
-    totals: Counter = Counter()
-    for y in years:
-        for name, c in y["pools"].items():
-            if name != "Unidentified":
-                totals[name] += c
-    names = [n for n, _ in totals.most_common(top)]
-    series: dict[str, list[float]] = {n: [] for n in names + ["Other tagged", "No known tag"]}
-    for y in years:
-        pools = y["pools"]
-        for n in names:
-            series[n].append(pools.get(n, 0) / y["blocks"])
-        other = sum(c for n, c in pools.items() if n not in names and n != "Unidentified")
-        series["Other tagged"].append(other / y["blocks"])
-        series["No known tag"].append(pools.get("Unidentified", 0) / y["blocks"])
-    return stacked_chart([y["year"] for y in years], series)
 
 
 # ---------------------------------------------------------------- pages
@@ -978,7 +899,6 @@ def build() -> None:
         json.dumps(public, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
 
-    first_human = next((m for m in messages if m["first_block"] > 0), None)
     images = gallery.publish_images(SITE_DIR)
     images_by_prefix = {img["sha256"][:10]: img for img in images}
     dice = gallery.dice_rows(DATA_DIR)

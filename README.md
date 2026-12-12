@@ -1,69 +1,77 @@
-# What is Chain Explore?
+# Chain Explorer
 
-Chain explorer is an easy to use Python package that allows the exploration of the Bitcoin Blockchain. 
-It retrieves data through the https://www.blockchain.com/explorer API. 
-The focus of the functions is to decode data that was embedded in the blockchain.
-Examples of such data are the famous message from Satoshi Nakamoto in the Bitcoin Genesis block.
-The Bitcoin white paper. The Satoshi upload and download tool as code on the blockchain.
-Or image data stored on the blockchain via the Apertus tool.
+This repository contains two related but separate projects:
 
-# How to install?
+- **`chainexplorer`** is a Python library for retrieving Bitcoin blocks,
+  transactions and address data from the blockchain.info JSON API, then
+  decoding data embedded in transaction scripts.
+- **`chainmessages`** is a static website about messages, files and images
+  recorded in Bitcoin. It has its own data pipeline and uses the mempool.space
+  API. It is not included in the published `chainexplorer` package.
 
-Install with pip:
+## Install the Python library
 
-```
-pip install chainexplorer
-```
+The library supports Python 3.8 and newer. Install the published package:
 
-Alternatively the package can be installed by cloning the repository as follows.
-
-Clone the Git repository:
-
-```
-git clone https://github.com/akcarsten/chain_explorer
+```bash
+python -m pip install chainexplorer
 ```
 
-Then go to the folder to which you cloned the repository and run:
+Or install this checkout:
 
-```
-python setup.py install
-```
-
-# Some Examples
-
-Below some examples are listed that show how the Chain Explorer package can be used to explore the secrets 
-of the Bitcoin blockchain.
-
-## Example 1: The secret message in the Genesis block
-
-```Python
-from chainexplorer import explorer as exp
-
-
-# Download the Genesis block
-raw_block = exp.get_by_block(0)
-
-# Have a look at the Genesis information
-exp.show_block_info(raw_block)
-
-# The hidden information is in the input message
-in_msg, out_msg = exp.collect_messages(raw_block)
-
-# The input message needs to be decoded from hexadecimal to ASCII to be readable
-decoded_msg = exp.decode_hex_message(in_msg)
-
-print(decoded_msg)
-
-b'\x04\xff\xff\x00\x1d\x01\x04EThe Times 03/Jan/2009 Chancellor on brink of second bailout for banks'
-
+```bash
+git clone https://github.com/akcarsten/chain_explorer.git
+cd chain_explorer
+python -m pip install .
 ```
 
-## Example 2: Download the Bitcoin white paper 
+The package depends on `requests`. Its API calls require an internet connection
+and use a 30-second per-request timeout. Request exceptions and JSON parsing
+errors are not suppressed, and calls are not automatically retried.
 
-```Python
-from chainexplorer import explorer as exp
+## Quick example
 
+```python
+from chainexplorer import explorer
 
-# Get the Bitcoin white paper from the blockchain
-exp.download_data('54e48e5f5c656b26c3bca14a8c95aa583d07ebe84dde3b7dd4a78f4e4186e713', 'bitcoin.pdf')
+block = explorer.get_by_block(0)
+input_scripts, output_scripts = explorer.collect_messages(block)
+
+# The coinbase script includes non-text bytes as well as the headline.
+print(explorer.decode_hex_message(input_scripts[0])[0])
 ```
+
+Useful entry points include `get_latest_block`, `get_by_block`, `get_by_hash`,
+`get_transaction`, `get_multi_address`, `decode_coinbase_script`,
+`collect_uploaded_data`, and `download_data`. `chainexplorer.apertus` contains
+helpers for retrieving and decoding files stored using the historical
+Apertus/AtomSea format. These helpers depend on the formats understood by this
+project; they are not general-purpose Bitcoin file recovery tools.
+
+## Develop and test
+
+The `chainmessages` site pipeline requires Python 3.9 or newer. From the
+repository root, install the development and site extras:
+
+```bash
+python -m pip install -e ".[site,dev]"
+```
+
+Run the local tests and linter:
+
+```bash
+python -m pytest -m "not network"
+python -m ruff check .
+```
+
+Tests marked `network` call the live blockchain.info API. Run them with
+`python -m pytest -m network` when internet access is available; they can be
+slower or fail if the service is unavailable. CI currently runs the offline
+tests and Ruff on Python 3.13.
+
+## Build the website
+
+The website is maintained separately from the library. Its generated data and
+build instructions are in [chainmessages/README.md](chainmessages/README.md).
+The initial full-chain data download is large and can take days; the CSV and
+generated site data are not included in the repository.

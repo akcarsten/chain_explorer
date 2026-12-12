@@ -8,10 +8,11 @@ via the AtomSea & EMBII tool.'
 
 import os
 import re
-import imghdr
 from typing import Union
 from chainexplorer import explorer as exp
 from chainexplorer import util
+
+IMAGE_SIGNATURES = (b'\x89PNG\r\n\x1a\n', b'\xff\xd8\xff', b'GIF87a', b'GIF89a')
 
 # TEXT DECODING NEEDS TO BE IMPROVED
 # MP3 DETECTION WORKS BUT RUNS TRHOUGH EVERYTHING SINCE NO END CAN BVE DEFINED -> IMPROVE MARKER MATCHING
@@ -279,7 +280,7 @@ def download_file(data_source: str, file_name: str, max_value: float = float('in
 
             util.write_binary_to_file(file, current_file_name)
 
-            if item[0] in ('png', 'jpg', 'gif') and imghdr.what(current_file_name) is not None:
+            if item[0] in ('png', 'jpg', 'gif') and file.startswith(IMAGE_SIGNATURES):
                 last_start = file_start
                 n_file += 1
                 continue

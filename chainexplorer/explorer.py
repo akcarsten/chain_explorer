@@ -14,6 +14,12 @@ import warnings
 import requests
 from chainexplorer import util
 
+TIMEOUT = 30  # seconds per request
+
+
+def __get_json(url: str):
+    return requests.get(url, timeout=TIMEOUT).json()
+
 
 def __show_info(raw_block: dict) -> None:
     """Function to show the block information in the console.
@@ -38,7 +44,7 @@ def get_latest_block() -> dict:
 
     url = 'https://blockchain.info/latestblock'
 
-    return requests.get(url).json()
+    return __get_json(url)
 
 
 def get_by_block(block_number: int) -> dict:
@@ -54,7 +60,7 @@ def get_by_block(block_number: int) -> dict:
 
     url = 'https://blockchain.info/block-height/'
 
-    return requests.get(url + str(block_number) + "?format=json").json()['blocks'][0]
+    return __get_json(url + str(block_number) + "?format=json")['blocks'][0]
 
 
 def get_by_hash(block_hash: str) -> dict:
@@ -70,7 +76,7 @@ def get_by_hash(block_hash: str) -> dict:
 
     url = 'https://blockchain.info/rawblock/'
 
-    return requests.get(url + block_hash).json()
+    return __get_json(url + block_hash)
 
 
 def get_transaction(tx_hash: str) -> dict:
@@ -89,7 +95,7 @@ def get_transaction(tx_hash: str) -> dict:
 
     raw_data = []
     if util.is_transaction(tx_hash):
-        raw_data = requests.get(url + tx_hash).json()
+        raw_data = __get_json(url + tx_hash)
     else:
         warnings.warn('Input is not a valid transaction hash.')
 
@@ -109,7 +115,7 @@ def get_multi_address(address: str) -> dict:
 
     url = 'https://blockchain.info/multiaddr?active='
 
-    return requests.get(url + address).json()
+    return __get_json(url + address)
 
 
 def collect_messages(raw_block: dict) -> Tuple[list, list]:
@@ -333,3 +339,18 @@ def decode_coinbase_script(block_number: int) -> str:
     in_msg, _ = collect_messages(raw_block)
 
     return util.byte_to_string(decode_hex_message(in_msg[0])[0])[0]
+
+
+def get_time_between_blocks(start_block: int, end_block: int) -> int:
+    """Function to get the time between the generation of two blocks.
+
+    Args:
+        start_block: first block number of interest
+        end_block: second block number of interest
+
+    Returns:
+        The time difference between the two input blocks
+
+    """
+
+    return get_by_block(end_block)['time'] - get_by_block(start_block)['time']

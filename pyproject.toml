@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chainexplorer"
+version = "0.0.2"
+description = "Quickly retrieve and explore Bitcoin blocks"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Carsten Klein" }]
+requires-python = ">=3.8"
+dependencies = ["requests>=2.24"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+# Needed to decode images for the "Messages in the Chain" site (chainmessages.artifacts).
+site = ["Pillow"]
+dev = ["pytest", "ruff"]
+
+[project.urls]
+Homepage = "https://github.com/akcarsten/chain_explorer"
+
+[tool.setuptools]
+packages = ["chainexplorer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: calls the live blockchain.info API"]
+
+[tool.ruff]
+line-length = 127
+extend-exclude = ["examples"]

@@ -1,101 +1,178 @@
-﻿# Messages in the Chain (MVP)
+# Messages in the Chain
 
-A static website about the text and artifacts embedded in Bitcoin: coinbase
-messages, transaction-stored files, block-visualization art, an on-chain library,
-the white paper, puzzles, famous transactions, stories, a searchable message
-archive, and charts of pool tags and protocol votes.
+`chainmessages` builds a static website exploring text, images, files and
+historical events recorded in Bitcoin. The output is plain HTML, CSS,
+JavaScript and JSON; it can be served by any static web host.
 
-## Build
+This project is separate from the installable `chainexplorer` library and is
+not included in its PyPI package. Run commands below from the repository root.
 
-The site build uses only the Python standard library; `artifacts` needs Pillow and network access to the mempool.space API. Run from the repository root:
+## Requirements and generated files
 
+- Python 3.9 or newer.
+- Internet access for the data-fetching steps, through the public mempool.space
+  API.
+- Pillow is needed by the artifact extraction step to inspect images and make
+  a contact sheet. Other site generation steps use the Python standard library.
+
+Install the tools from the repository root:
+
+```bash
+python -m pip install -e ".[site,dev]"
 ```
-python -m chainmessages.extract      # ~2 min: coinbase_input_scripts.csv -> data/*.json
-python -m chainmessages.artifacts    # fetch txs (cached in data/cache/), carve files -> review/, data/artifacts.json
-python -m chainmessages.dice         # Satoshi Dice address stats -> data/dice.json
-python -m chainmessages.build_site   # data/*.json + stories/*.html + allow-listed images -> site/
-python -m http.server 8765 -d chainmessages/site   # preview at http://localhost:8765
+
+The full coinbase-script CSV and generated files under `chainmessages/data/`,
+`chainmessages/review/` and `chainmessages/site/` are intentionally not
+distributed or committed. The initial full-chain download is large and can
+take days: it makes three API requests per block. You can run the extractor on
+a smaller height range first to try the workflow.
+
+## Build the site
+
+Run each step from the repository root. Steps 1 and 2 are required for a
+complete message archive. Steps 3 and 4 populate optional artifact and Dice
+content; step 5 refreshes independent fact-check data. Step 6 renders the site.
+
+```bash
+# 1. Download coinbase scripts to the repository-root CSV.
+#    With no argument, download through the current chain tip.
+python -m chainmessages.coinbase
+
+# 2. Extract messages and statistics from that CSV.
+python -m chainmessages.extract
+
+# 3. Decode known transaction files and local Apertus payloads.
+#    Requires Pillow; writes files to the private review/ directory.
+python -m chainmessages.artifacts
+
+# 4. Collect Satoshi Dice address statistics.
+python -m chainmessages.dice
+
+# 5. Optionally refresh the chain-data checks used for the oddities stories.
+python -m chainmessages.oddities
+
+# 6. Build the static site.
+python -m chainmessages.build_site
+
+# Preview it locally.
+python -m http.server 8765 -d chainmessages/site
 ```
 
-`site/` is plain static HTML/CSS/JS and can be uploaded to any static host
-(e.g. S3 + CloudFront, GitHub Pages, Netlify).
+Open <http://localhost:8765> to preview the site. The builder requires
+`chainmessages/data/messages.json` and `chainmessages/data/stats.json`, which
+step 2 creates. Steps 3 and 4 provide reviewed images, file details and Satoshi
+Dice charts; without their generated data, corresponding optional visuals may
+be empty. Step 5 writes `oddities.json` for fact-checking and is not read by
+the site builder.
 
-The generated site includes a discovery-led home page, story collections on
-`explore.html`, and a historical timeline covering every story on `timeline.html`.
-The home-page timeline uses the same milestones. Add dated events to `TIMELINE`
-in `build_site.py` when adding stories; leave the date empty for an unestablished
-origin rather than guessing. There is no separate Data/dashboard page; charts
-that explain a story remain inside that story. Story
-pages pair the narrative with a technical deep dive and links to the relevant
-source code. The layout is responsive, with an optional light reading theme
-and reduced-motion support.
+### Download and extract options
 
-## How it works
+`python -m chainmessages.coinbase [END_HEIGHT]` writes
+`coinbase_input_scripts.csv` at the repository root. For example,
+`python -m chainmessages.coinbase 1000` downloads through block 1,000. The
+downloader resumes after the last complete row in an existing CSV and removes
+an incomplete final row before retrying that block. It does not repair missing
+or incorrect rows earlier in the file.
 
-- `extract.py` scans each coinbase script for readable UTF-8 runs (skipping the
-  BIP34 height push and push-length bytes), attributes pool tags, counts protocol
-  signals per difficulty period, removes tags/signatures/URLs and keeps runs that
-  look like natural language. Messages are de-duplicated by text.
-  `data/stats.json` also lists the most common unidentified text runs, which
-  helps extend `POOL_TAGS`.
-- `build_site.py` renders the pages. All on-chain text is HTML-escaped or inserted
-  with `textContent`; messages are never rendered as links.
-- Stories are HTML fragments in `stories/` with `title`, `summary` and `order`
-  comments. `{{quote:substring}}` inserts the first matching message;
-  `{{signals_chart}}` inserts the protocol-signalling chart.
+`python -m chainmessages.extract [CSV_PATH]` reads the root CSV by default.
+Passing a path lets you use another CSV. It writes
+`chainmessages/data/messages.json` and `stats.json`.
 
-## Review before publishing
+The extractor identifies printable text heuristically, removes known pool tags,
+miner signatures, URLs and protocol signals from candidate messages, and
+deduplicates messages case-insensitively. It also records pool-tag counts,
+protocol signals and unidentified text runs. Results are not a complete or
+authoritative transcription of every coinbase script. Pool attribution is
+based on text tags, not payout addresses. The year-to-block lookup currently
+contains boundaries through 2023; extend `YEAR_START_HEIGHTS` in `extract.py`
+before using it to report accurate years for later blocks.
 
-Messages are extracted automatically. Before a public launch, review the archive
-and add lines to `hidden.txt` (case-insensitive substrings) for anything
-offensive or personal — some messages contain names and birth dates of private
-individuals.
+The artifacts, Dice and oddities steps cache API responses under
+`chainmessages/data/cache/`. Re-running them reuses cached responses; remove
+that cache manually if you need to fetch those records again.
 
-## Files and images
+## Review on-chain content before publishing
 
-- `txdata.py` fetches raw transactions from mempool.space (cached in `data/cache/`)
-  and decodes the storage methods: fake multisig keys (the 2013 uploader format:
-  length, CRC32, data), fake P2PKH addresses, OP_RETURN, and yEnc.
-- `artifacts.py` decodes the white paper, the uploader/downloader scripts, the
-  Bitcoin logo and the Len Sassaman tribute, and carves files from the Apertus
-  payloads in `atomsea/` (by filename header, else by image signature). Every
-  decoded file is written to `review/` with `review/contact_sheet.png`.
-- **Nothing in `review/` is published automatically.** Only images listed in
-  `allowlist.json` (by SHA-256 prefix, after a manual review) are copied to
-  `site/files/`. Excluded on purpose: private photos of identifiable people,
-  press/celebrity photos and logos of third parties, archives (WikiLeaks), keys.
-  `review/` and `data/cache/` are git-ignored.
-- The white paper PDF and the uploader scripts are not rehosted; the site shows
-  their hashes, short excerpts and how to decode them.
-- Story placeholders: `{{image:<sha prefix>}}` for a single reviewed image,
-  `{{images:<prefix>,<prefix>,...}}` for a responsive group, `{{tribute}}`,
-  `{{whitepaper}}`, `{{dice_chart}}`, `{{dice_table}}`, and
-  `{{pluto_replay}}` for the extracted Pluto countdown message sequence.
-  Image placeholders only use files already published by the hash allow-list.
-- Some stories show explicit, source-hosted previews (MARA’s post and the
-  Taproot Wizards collection); those images are not copied into the site.
-  Captions link to the source and chain record if a reader blocks remote media.
-- `story-media/` contains editorial images cleared for redistribution. The
-  build copies this directory to `site/story-media/` without fetching anything;
-  reference it from a story as `../story-media/<filename>`. Use captions to
-  state whether a visual is on-chain evidence or historical context, and give
-  the original source, credit, and rights status. Link out to scans that aren't
-  cleared for reuse; a typeset headline is not a facsimile.
-- Place curated references after the deep dive in
-  `<section class="story-sources" id="sources">` with a `Sources &amp; references`
-  heading. Say what each link establishes: chain records show bytes and
-  amounts, while historical attributions and outside counts need their own
-  sources. The build adds a jump link when the section exists.
+The archive contains unmoderated messages written by anonymous users. Some
+could include offensive content or personal information. Before publishing,
+review the generated archive and story content.
 
-## Hosting
+`chainmessages/hidden.txt` is an optional local filter and is ignored by Git.
+Create it yourself if needed, with one case-insensitive substring per line;
+blank lines and lines whose first character is `#` are ignored. Matching
+extracted messages are removed from the generated archive and from message
+lookups used by story quote placeholders. This filter does not remove text
+written directly into story HTML, so review those pages separately.
 
-`deploy.ps1` syncs `site/` to an S3 bucket and invalidates a CloudFront
-distribution. Create the bucket (private, with Origin Access Control) and the
-distribution first; the script does not create AWS resources.
-## Code links in deep dives
+Decoded files are written to `chainmessages/review/`, alongside a contact
+sheet. **Nothing in that folder is published automatically.** Review each
+image and add only approved image SHA-256 prefixes to `allowlist.json`; the
+builder copies only allow-listed images into the site. Do not publish private
+photos of identifiable people, sensitive material, or material you do not have
+permission to redistribute. The white paper PDF and uploader scripts are
+described by their hashes and excerpts; they are not rehosted.
 
-`{{code:file.py:function}}` in a story links to that function's lines. By default
-the build publishes each referenced source file under `site/code/` (with line
-anchors), so the links work in the preview and on any host. After the code is
-pushed, set `CHAINMESSAGES_CODE_URL=https://github.com/<owner>/<repo>/blob/<branch>/{}`
-before building to link to GitHub instead.
+## Edit stories and add visuals
+
+Stories are HTML fragments in `chainmessages/stories/`. The first comments
+provide `title`, `summary` and numeric `order` metadata. The story body may use
+these placeholders:
+
+| Placeholder | Result |
+| --- | --- |
+| `{{quote:substring}}` | First extracted message containing the substring |
+| `{{image:sha-prefix}}` | One reviewed image; use its 10-character lowercase hexadecimal SHA-256 prefix |
+| `{{images:prefix1,prefix2}}` | A group of reviewed images; each prefix is 10 lowercase hexadecimal characters |
+| `{{signals_chart}}` | Protocol-signalling chart |
+| `{{tribute}}`, `{{whitepaper}}` | Decoded tribute or white-paper details |
+| `{{dice_chart}}`, `{{dice_table}}` | Satoshi Dice statistics |
+| `{{pluto_replay}}` | Extracted Pluto countdown message sequence |
+| `{{code:file.py:function}}` | Link to a function in a source file |
+
+For code links, paths without a slash are relative to `chainmessages/`; paths
+with a slash are relative to the repository root (for example,
+`chainexplorer/apertus.py`). The function must be a top-level function or class
+in that file. By default, the builder publishes linked source files under
+`chainmessages/site/code/`, with line anchors. To link to a GitHub branch
+instead, set `CHAINMESSAGES_CODE_URL` to a URL template containing `{}` with
+the source path substituted, then rebuild. For example:
+
+```powershell
+$env:CHAINMESSAGES_CODE_URL = "https://github.com/akcarsten/chain_explorer/blob/master/{}"
+python -m chainmessages.build_site
+```
+
+Set the template to the branch that contains the source being published.
+
+Add dated milestones to `TIMELINE` in `build_site.py` when adding stories.
+Dates represent the event, not the date the story was written; leave a date
+empty when the event's date is not established. The timeline only renders
+events whose story slug exists.
+
+Editorial images in `story-media/` are copied to the built site. Reference them
+from a story with `../story-media/<filename>`. Include a caption that
+distinguishes on-chain evidence from historical context and credits the source
+and reuse rights. Some stories embed previews hosted by third parties; those
+images are not copied into the site and may be blocked by a reader's browser,
+so keep a caption and link to the original source and relevant chain record.
+For source citations, add a
+`<section class="story-sources" id="sources">` after the technical deep dive
+with a “Sources &amp; references” heading; explain what each reference
+establishes.
+
+## Deploy
+
+`deploy.ps1` uploads the already-built `chainmessages/site/` directory to an
+existing S3 bucket and invalidates an existing CloudFront distribution. It
+does not create or configure AWS resources. Configure AWS CLI credentials and
+permissions first. It sets a five-minute cache-control value on uploaded files
+and invalidates `/*` in CloudFront. The `--delete` option removes destination
+objects not present in the local site, so verify the bucket name before running.
+
+```powershell
+.\chainmessages\deploy.ps1 -Bucket my-bucket -DistributionId E123ABC
+# Add -Profile my-aws-profile if needed.
+```
+
+Build and preview locally before deployment. Ensure the CloudFront
+distribution serves the bucket contents as intended.
