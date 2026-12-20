@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A prayer, one block at a time · Bitcoin Footnotes</title>
+<meta name="description" content="In 2011, Eligius blocks carried fragments of Latin liturgical text; months later, the pool&#x27;s last recovered line was a five-word mystery.">
+<meta property="og:title" content="A prayer, one block at a time">
+<meta property="og:description" content="In 2011, Eligius blocks carried fragments of Latin liturgical text; months later, the pool&#x27;s last recovered line was a five-word mystery.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Words left behind · Case file 02</p><h1>A prayer, one block at a time</h1><p class="lead">In 2011, Eligius blocks carried fragments of Latin liturgical text; months later, the pool&#x27;s last recovered line was a five-word mystery.</p><div class="story-meta"><span>Field notes</span><span>4 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start">﻿<!-- title: A prayer, one block at a time -->
+<!-- summary: In 2011, Eligius blocks carried fragments of Latin liturgical text; months later, the pool's last recovered line was a five-word mystery. -->
+<!-- order: 2 -->
+<h1>A prayer, one block at a time</h1>
+<p class="lead">For two and a half years, no human words appeared in Bitcoin. Then a mining pool
+began including liturgical text in its coinbase messages.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<p>Eligius was an early Bitcoin mining pool founded by developer Luke Dashjr, known in Bitcoin
+as Luke-Jr. Its name comes from Saint Eligius, a seventh-century goldsmith who ran the royal mint
+of the Frankish king and became the patron saint of metalworkers and coin makers. In 2011,
+coinbase messages bearing the Eligius tag included fragments from the Latin litany
+<em>Divine Praises</em>. The tag identifies the pool, not the person who selected each message;
+these records do not establish the beliefs of the pool's founder:</p>
+
+<blockquote class="msg">Eligius/Benedictus Deus. Benedictum Nomen Sanctum eius.<footer><a href="https://mempool.space/block/139690" rel="noopener nofollow">Block 139,690</a> · 2011 · Eligius · seen in 2 blocks</footer></blockquote>
+
+<p>The next lines followed in the pool's next blocks:</p>
+
+<blockquote class="msg">Benedictus Iesus Christus, verus Deus et verus homo.<footer><a href="https://mempool.space/block/139792" rel="noopener nofollow">Block 139,792</a> · 2011 · Eligius</footer></blockquote>
+<blockquote class="msg">Benedicta excelsa Mater Dei, Maria sanctissima.<footer><a href="https://mempool.space/block/139977" rel="noopener nofollow">Block 139,977</a> · 2011 · Eligius</footer></blockquote>
+
+<h2>Prayers that span hours</h2>
+<p>A coinbase holds at most 100 bytes, so longer prayers did not fit. The pool split them, with
+"..." marking where a line continues in its next block. But Eligius was one pool among many.
+Between two halves of a sentence, other miners' blocks came in, and sometimes hours passed:</p>
+
+<blockquote class="msg">St. Michael the Archangel, defend us in battle; be our safeguard against ...<footer><a href="https://mempool.space/block/140957" rel="noopener nofollow">Block 140,957</a> · 2011 · Eligius · seen in 2 blocks</footer></blockquote>
+<blockquote class="msg">... the wickedness and snares of the Devil. May God rebuke him, ...<footer><a href="https://mempool.space/block/141007" rel="noopener nofollow">Block 141,007</a> · 2011 · Eligius</footer></blockquote>
+
+<p>To read a prayer, you have to follow one pool's blocks through the chain like a thread
+through a fabric.</p>
+
+<figure class="story-diagram">
+  <figcaption><b>How to read a prayer in the chain.</b> A single pool’s writing is scattered among everyone else’s blocks.</figcaption>
+  <ol class="story-steps">
+    <li><b>Find the opening line</b><span><a href="https://mempool.space/block/139690">Block 139,690</a> · “Benedictus Deus” begins the litany.</span></li>
+    <li><b>Skip other miners’ blocks</b><span>Even when the prayer is continuous, the block numbers aren’t.</span></li>
+    <li><b>Find the next line</b><span><a href="https://mempool.space/block/139717">Block 139,717</a> · The litany continues 27 blocks later.</span></li>
+  </ol>
+</figure>
+
+<h2>"Ran out of prayers?!"</h2>
+<p>In the early hours of 26 August 2011, between two prayers, a different kind of text appeared:
+a line copied from a chat log, with a timestamp from the evening before and a nickname, joking
+about the bitcoin price:</p>
+
+<blockquote class="msg">2011-08-25 18:54:55 &lt;cjdelisle&gt; ran out of prayers?! That explains the price drop.<footer><a href="https://mempool.space/block/142596" rel="noopener nofollow">Block 142,596</a> · 2011 · Eligius</footer></blockquote>
+
+<p>Someone had apparently spotted a block without a prayer, and the joke itself ended up in the
+chain, forever. The prayers went on, among them a verse from the Gospel of Matthew, fitting for a
+pool looking for workers:</p>
+
+<blockquote class="msg">The harvest indeed is great, but the labourers are few. Pray ye therefore...<footer><a href="https://mempool.space/block/143600" rel="noopener nofollow">Block 143,600</a> · 2011 · Eligius · seen in 2 blocks</footer></blockquote>
+
+<h2>The last message</h2>
+<p>By the end of 2011 the litany was over. In 94 messages, blocks tagged Eligius carried the
+text. The last recovered line, in January 2012, was different:</p>
+
+<blockquote class="msg">Stack is innocent<footer><a href="https://mempool.space/block/162425" rel="noopener nofollow">Block 162,425</a> · 2012 · Eligius</footer></blockquote>
+
+<p>The block records the sentence and its pool tag, but gives no context for “Stack” or the
+claim. That unresolved line is the final note in the collection.</p>
+
+<p>Compare the quoted sequence with
+<a href="https://ourbigbook.com/cirosantilli/cool-data-embedded-in-the-bitcoin-blockchain/prayer-wars">the public prayer catalogue</a>
+or inspect the <a href="https://mempool.space/block/162425">final recovered block</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: reconstructing a split prayer</h2>
+<p>Pool attribution is done with a list of regular expressions over the coinbase text:
+<a class="code" href="../code/chainmessages/extract.py.html#L192-L196" rel="noopener"><code>extract.py · pool_for()</code></a>. Eligius signed its blocks with the pool name, so its blocks are
+easy to find. Many other pools never signed, or only some of the time, so attribution from text
+alone undercounts them.</p>
+<p>The prayers are not always in the same text run as the pool tag. Coinbase scripts mix the
+BIP34 height, the extranonce, the tag and the message, and only some of those bytes are text.
+<a class="code" href="../code/chainmessages/extract.py.html#L125-L148" rel="noopener"><code>extract.py · text_runs()</code></a> splits the script into printable runs.
+<a class="code" href="../code/chainmessages/extract.py.html#L177-L189" rel="noopener"><code>extract.py · message_text()</code></a> removes the tags and keeps the parts that read like language.
+Runs of several slashes are treated as padding, single slashes as part of the text.</p>
+<p>The extractor stores each message with the block where it first appeared. Sorting the pool's
+messages by block number puts the halves of each prayer back in order. The "..." at the end of
+one block and the start of the next is the pool's own continuation marker, not something added
+here.</p>
+<p>For more context on the sequence, compare the catalogue's block-ordered transcription with the
+linked public block records above.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://ourbigbook.com/cirosantilli/cool-data-embedded-in-the-bitcoin-blockchain/prayer-wars">Ciro Santilli’s prayer catalogue</a> — a transcription ordered by block, with the liturgical context and other writers’ replies.</li>
+<li><a href="https://en.bitcoin.it/wiki/Eligius">Bitcoin Wiki: Eligius</a> — pool history and founder attribution.</li>
+<li><a href="https://mempool.space/block/162425">Block 162,425</a> — the final recovered “Stack is innocent” message.</li>
+<li><a href="https://www.rijksmuseum.nl/en/collection/RP-P-OB-963">Rijksmuseum, <em>Saint Eligius in His Workshop</em></a> — an engraving and museum notes on the pool’s goldsmith namesake.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from words left behind</h2><div class="cards"><a class="card reveal" href="../stories/genesis.html"><span class="card-top"><span class="card-tag">Words left behind</span><span class="card-index">FILE 01</span></span><h3>The headline in block 0</h3><p>Satoshi&#x27;s newspaper headline, 50 bitcoin that can never be spent, and a six-day silence nobody has explained.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/haobtc-guestbook.html"><span class="card-top"><span class="card-tag">Words left behind</span><span class="card-index">FILE 02</span></span><h3>A guest book in the blocks</h3><p>In 2016 and 2017 the HaoBTC pool filled almost 1,500 blocks with lines from its users: poems, jokes, regrets and a proposal answered 17 blocks later.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/countdowns.html"><span class="card-top"><span class="card-tag">Words left behind</span><span class="card-index">FILE 03</span></span><h3>Countdowns and easter eggs</h3><p>For a month, a mining pool followed a space probe to Pluto block by block. And someone told the network to follow the white rabbit 143 times, then vanished.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

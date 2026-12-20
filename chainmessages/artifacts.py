@@ -28,7 +28,7 @@ ARTIFACTS_JSON = ROOT / "data" / "artifacts.json"
 # Apertus payloads: "<filename><sep><size><sep>" followed by the file bytes,
 # e.g. "ouroboros.png<15119/" or "Vincent.jpg|3314*".
 APERTUS_HEADER = re.compile(
-    rb"([\w\-.&' ]{1,80}\.(?:png|jpe?g|gif|bmp|webp|txt|html?|zip|mp3|pdf))[<?|](\d{1,8})[/|*?]", re.I
+    rb"([\w\-.&' ]{1,80}\.(?:png|jpe?g|gif|bmp|webp|txt|html?|zip|mp3|pdf))[<?|](\d{1,8})[/|*?]", re.IGNORECASE
 )
 SIGNATURES = ((b"\x89PNG\r\n\x1a\n", b"IEND\xaeB`\x82"), (b"\xff\xd8\xff", b"\xff\xd9"), (b"GIF8", b"\x00;"))
 IMAGE_TYPES = {"PNG", "JPEG", "GIF", "BMP", "WEBP"}
@@ -54,7 +54,7 @@ def image_info(data: bytes) -> tuple[str, int, int] | None:
             im.load()
             if im.format in IMAGE_TYPES:
                 return im.format, im.width, im.height
-    except Exception:
+    except (OSError, ValueError, SyntaxError, EOFError, Image.DecompressionBombError):
         return None
     return None
 

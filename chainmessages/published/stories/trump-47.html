@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The portrait hidden in block 879,613 · Bitcoin Footnotes</title>
+<meta name="description" content="A miner arranged thousands of payments so a block explorer would reveal a portrait of the incoming president. The picture is real, but where does it live?">
+<meta property="og:title" content="The portrait hidden in block 879,613">
+<meta property="og:description" content="A miner arranged thousands of payments so a block explorer would reveal a portrait of the incoming president. The picture is real, but where does it live?">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Images &amp; hidden files · Case file 17</p><h1>The portrait hidden in block 879,613</h1><p class="lead">A miner arranged thousands of payments so a block explorer would reveal a portrait of the incoming president. The picture is real, but where does it live?</p><div class="story-meta"><span>Field notes</span><span>3 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start"><!-- title: The portrait hidden in block 879,613 -->
+<!-- summary: A miner arranged thousands of payments so a block explorer would reveal a portrait of the incoming president. The picture is real, but where does it live? -->
+<!-- order: 17 -->
+<h1>The portrait hidden in block 879,613</h1>
+<p class="lead">There is no JPEG of Donald Trump in this block. And yet, open the right page and
+there he is: a red, yellow and green portrait assembled from thousands of Bitcoin transactions.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<figure class="story-plate">
+  <p class="notice">MARA published its rendering of the transaction mosaic on X. Open the post
+  only if you want to visit that external service.</p>
+  <figcaption><b>The portrait in block 879,613.</b> The post shows MARA’s rendering, not an image
+  file extracted from the block.
+  <a href="https://x.com/MARA/status/1880258376300654777">Open MARA’s original post on X</a> ·
+  <a href="https://mempool.space/block/000000000000000000010c05038d08c742d28a7a248e9d0f94ebe5102f366c8e?audit=false">Inspect the live block mosaic</a></figcaption>
+</figure>
+
+<p>On 17 January 2025, three days before the inauguration, the mining company MARA announced
+that it had made a portrait of the president-elect part of Bitcoin. The image appears when a
+viewer lays out block 879,613 as a mosaic. That block contains 7,396 transactions, selected and
+arranged by the miner that found it.</p>
+
+<p>The trick is not an inscription, a file attachment or a hidden image in one transaction.
+Each transaction is still an ordinary set of inputs and outputs. The picture emerges from how
+the block's entries are arranged and how the viewer draws them. In mempool.space's block view,
+transactions are colored by fee rate; the miner could shape the pattern by choosing and arranging
+transactions with different fee characteristics. Change the viewer, and the portrait may
+disappear. The block itself does not know it is art.</p>
+
+<p>MARA said the block also preserves the U.S. Constitution and Bill of Rights. Its CEO called
+it the “Trump 47” block: a number for the incoming president, who had also been the 45th.
+Bitcoin made room for the gesture without agreeing with it. A miner can choose what to include;
+the chain keeps the choice after the news cycle moves on.</p>
+
+<p>The <a href="https://x.com/fgthiel/status/1880182358370058551">MARA CEO’s announcement</a>
+and <a href="https://decrypt.co/301657/donald-trump-face-bitcoin-blockchain-forever">contemporary reporting</a>
+describe what the company intended. A more detailed
+<a href="https://medium.com/coinmonks/donald-trumps-image-on-the-bitcoin-blockchain-11d62333756c">technical account</a>
+examines the block's construction.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: an image made by the viewer</h2>
+<p>There are two different kinds of “image on Bitcoin.” An Ordinals inscription stores image
+bytes in a transaction witness, which a decoder can reconstruct as a file. Block 879,613 is
+different: the intended picture is a pattern in the block's transaction data as a particular
+explorer chooses to visualize it. The sequence and characteristics of transactions make the
+colored mosaic; there is no single image payload to extract.</p>
+<p>The block hash comes from its height via
+<a class="code" href="../code/chainmessages/oddities.py.html#L34-L35" rel="noopener"><code>oddities.py · block_hash()</code></a>. The site's raw block parser,
+<a class="code" href="../code/chainmessages/oddities.py.html#L165-L191" rel="noopener"><code>oddities.py · block_transactions()</code></a>, shows how a block is divided into its constituent
+transactions; the image itself is rendered by the explorer, not by this parser. Compare this
+with <a href="ordinals-wizard.html">an actual inscription</a>, where the data body can be read
+back from a witness script.</p>
+<p class="muted">A useful test: the block explorer can draw the portrait, but a generic image
+decoder cannot recover a Trump JPEG from the block.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://mempool.space/block/000000000000000000010c05038d08c742d28a7a248e9d0f94ebe5102f366c8e?audit=false">Bitcoin block 879,613</a> — the underlying block and its visual arrangement.</li>
+<li><a href="https://x.com/MARA/status/1880258376300654777">MARA’s original post</a> — the miner’s announcement and its own rendering of the portrait.</li>
+<li><a href="https://medium.com/coinmonks/donald-trumps-image-on-the-bitcoin-blockchain-11d62333756c">Coinmonks’ coverage</a> — a separate account of the transaction-layout image.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from images &amp; hidden files</h2><div class="cards"><a class="card reveal" href="../stories/on-chain-images.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 01</span></span><h3>Files in a payment network</h3><p>Bitcoin has no place for files, so people disguised images, poems and sound as transactions. From an anonymous logo to an incomplete moon-landing soundtrack.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/whitepaper.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 02</span></span><h3>The white paper inside the chain</h3><p>In April 2013 someone hid the complete Bitcoin white paper in a single transaction, signed the tools &quot;Satoshi Nakamoto&quot; and sent a tip to the Genesis block.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/address-library.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 03</span></span><h3>The library disguised as addresses</h3><p>Sonnet, scripture, science and a personal dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

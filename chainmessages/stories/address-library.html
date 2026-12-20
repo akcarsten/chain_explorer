@@ -1,5 +1,5 @@
 <!-- title: The library disguised as addresses -->
-<!-- summary: Sonnet, scripture, science and a wedding dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed. -->
+<!-- summary: Sonnet, scripture, science and a personal dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed. -->
 <!-- order: 18 -->
 <h1>The library disguised as addresses</h1>
 <p class="lead">In late 2011, a strange collection began appearing in Bitcoin: not payments to
@@ -16,10 +16,18 @@ Euler, a biography of Archimedes, and a wedding dedication all passed through th
 door. The format made the message visible if you knew to look, but otherwise the outputs looked
 like a messy scattering of payments. Each fragment cost a transaction fee, and the network
 never asked whether anyone could spend the coins.</p>
-<p>One particularly personal dedication appears in block 154,630, split across three
-transactions. The historical catalogue identifies it as a wedding note. We leave the private
-names out; the transaction is a human moment, not a reason to amplify someone's personal
-details.</p>
+<p>One dedication appears in <a href="https://mempool.space/block/154630">block 154,630</a>.
+Bitcoin Graffiti identifies it as a wedding note. The public block shows the encoded text; that
+catalogue label is historical attribution, not proof of who wrote it or who the dedication names.</p>
+
+<figure class="story-diagram">
+  <figcaption><b>How a book hid in payment addresses.</b> The outputs look ordinary until their text is reassembled.</figcaption>
+  <ol class="story-steps">
+    <li><b>Choose a passage</b><span>Works such as Shakespeare's Sonnet 18 become the source text.</span></li>
+    <li><b>Encode fragments</b><span>Each readable-looking Base58 string carries a short piece.</span></li>
+    <li><b>Reassemble the record</b><span>Catalogue and block references reveal the order and preserve a verifiable source.</span></li>
+  </ol>
+</figure>
 
 <p>The books did not all come from one uploader. They were separate acts, written months and
 years apart, in a chain that could not hold a library in any normal sense. Later came excerpts

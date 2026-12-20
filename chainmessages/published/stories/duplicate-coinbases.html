@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The 100 bitcoins that vanished · Bitcoin Footnotes</title>
+<meta name="description" content="In November 2010 two pairs of blocks contained the exact same transaction. 100 BTC disappeared, and Bitcoin&#x27;s code still carries a special exception for them.">
+<meta property="og:title" content="The 100 bitcoins that vanished">
+<meta property="og:description" content="In November 2010 two pairs of blocks contained the exact same transaction. 100 BTC disappeared, and Bitcoin&#x27;s code still carries a special exception for them.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Turning points · Case file 10</p><h1>The 100 bitcoins that vanished</h1><p class="lead">In November 2010 two pairs of blocks contained the exact same transaction. 100 BTC disappeared, and Bitcoin&#x27;s code still carries a special exception for them.</p><div class="story-meta"><span>Field notes</span><span>3 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start"><!-- title: The 100 bitcoins that vanished -->
+<!-- summary: In November 2010 two pairs of blocks contained the exact same transaction. 100 BTC disappeared, and Bitcoin's code still carries a special exception for them. -->
+<!-- order: 10 -->
+<h1>The 100 bitcoins that vanished</h1>
+<p class="lead">Every transaction in Bitcoin has a unique ID. Except four of them, which share
+two.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<p>On 14 November 2010, at 17:59 UTC, block 91,812 was mined. Its first transaction paid the
+miner the usual 50 BTC and had the ID <code>d5d27987…88599</code>. Three hours later, block
+91,842 was mined. Its first transaction was the same: the same bytes, the same output, the same
+ID.</p>
+
+<p>It happened again that night. Block 91,722, mined in the morning, and block 91,880, mined
+after midnight, both start with transaction <code>e3bf3d07…fb468</code>. Two pairs of twins, one
+day, a few hundred blocks apart.</p>
+
+<figure class="story-diagram">
+  <figcaption><b>Four blocks, two transaction IDs.</b> Within each pair, the later reward reused the earlier reward’s ID.</figcaption>
+  <ol class="story-steps">
+    <li><b>First pair</b><span><a href="https://mempool.space/block/91812">91,812</a> → <a href="https://mempool.space/block/91842">91,842</a><br><code>d5d27987…88599</code></span></li>
+    <li><b>Second pair</b><span><a href="https://mempool.space/block/91722">91,722</a> → <a href="https://mempool.space/block/91880">91,880</a><br><code>e3bf3d07…fb468</code></span></li>
+    <li><b>100 BTC unspendable</b><span>The earlier 50 BTC reward in each pair was overwritten in the unspent-output record.</span></li>
+  </ol>
+</figure>
+
+<h2>One ID, one coin</h2>
+<p>Bitcoin's database tracks unspent coins by transaction ID. When the twin arrived, it simply
+overwrote its older sibling. The 50 BTC from the first block of each pair can no longer be
+spent by anyone: 100 BTC, gone not by theft but by a collision of bookkeeping.</p>
+
+<p>Who mined these blocks is not known, nor whether the duplicates were an accident or
+someone probing the rules. They were not repeated. In 2012
+<a href="https://github.com/bitcoin/bips/blob/master/bip-0030.mediawiki">BIP30</a> forbade a
+transaction with the ID of one that still has unspent outputs, and in 2013 BIP34 required every
+coinbase to include its block height, which makes such twins practically impossible.</p>
+
+<h2>Written into the rules</h2>
+<p>But the four blocks were already part of history and could not be changed. So Bitcoin Core
+contains a small, permanent exception: when it checks the chain from the start, it lets exactly
+two blocks, 91,842 and 91,880, break the rule that came after them.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: why two transactions can be one</h2>
+<p>A transaction ID is the double SHA-256 hash of the transaction's bytes. Normal transactions
+spend earlier outputs, which makes their bytes unique. A coinbase transaction spends nothing. In
+2010 its input was just a 32-byte zero hash, an index of <code>0xffffffff</code> and a free-form
+script. If a miner used the same script and paid the same 50 BTC to the same address twice, the
+bytes were identical, and so was the hash.</p>
+<pre class="card"><code>91,812  coinbase  d5d27987d2a3dfc724e359870c6644b40e497bdc0589a033220fe15429d88599
+91,842  coinbase  d5d27987d2a3dfc724e359870c6644b40e497bdc0589a033220fe15429d88599
+91,722  coinbase  e3bf3d07d4b0375638d5f1db5255fe07ba2c4cb067cd81b84ee974b6585fb468
+91,880  coinbase  e3bf3d07d4b0375638d5f1db5255fe07ba2c4cb067cd81b84ee974b6585fb468</code></pre>
+<p>The site fetches the first transaction of each block and compares them:
+<a class="code" href="../code/chainmessages/oddities.py.html#L82-L84" rel="noopener"><code>oddities.py · coinbase_txid()</code></a>, <a class="code" href="../code/chainmessages/oddities.py.html#L87-L91" rel="noopener"><code>oddities.py · duplicate_coinbases()</code></a>.</p>
+<p>BIP34 fixed the cause by putting the height into the coinbase script, which is why every
+modern coinbase starts with it (see the deep dive in
+<a href="genesis.html">The headline in block 0</a>). In Bitcoin Core, the exemption is a function
+called <code>IsBIP30Repeat</code>, which lists the two blocks by height and hash.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://bips.dev/30/">BIP30: Duplicate transactions</a> — the consensus rule against reusing an ID while the earlier transaction still has unspent outputs.</li>
+<li><a href="https://bips.dev/34/">BIP34: Block v2, Height in Coinbase</a> — the spec for including the block height in new coinbases.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from turning points</h2><div class="cards"><a class="card reveal" href="../stories/value-overflow.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 01</span></span><h3>The block that was erased</h3><p>On 15 August 2010 someone created 184 billion bitcoins out of nothing. Five hours later, Bitcoin rewrote its own history.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/mt-gox-messages.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 02</span></span><h3>Mt. Gox went silent. Bitcoin answered.</h3><p>In four February 2014 blocks, the chain filled with farewells, anger, a deliberately dead address and a tiny ASCII seal.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/counterparty-burn.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 03</span></span><h3>2,130 bitcoins thrown into a hole</h3><p>In January 2014 thousands of people sent bitcoin to an address built so that nobody could spend from it. They did it on purpose, and it worked.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

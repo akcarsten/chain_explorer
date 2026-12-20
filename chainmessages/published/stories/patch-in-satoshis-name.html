@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A patch wearing Satoshi&#x27;s name · Bitcoin Footnotes</title>
+<meta name="description" content="In 2013 a code patch entered Bitcoin with Satoshi Nakamoto in its author field. A nearby transaction demonstrated an HTML script tag. Neither was proof of identity.">
+<meta property="og:title" content="A patch wearing Satoshi&#x27;s name">
+<meta property="og:description" content="In 2013 a code patch entered Bitcoin with Satoshi Nakamoto in its author field. A nearby transaction demonstrated an HTML script tag. Neither was proof of identity.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Words left behind · Case file 24</p><h1>A patch wearing Satoshi&#x27;s name</h1><p class="lead">In 2013 a code patch entered Bitcoin with Satoshi Nakamoto in its author field. A nearby transaction demonstrated an HTML script tag. Neither was proof of identity.</p><div class="story-meta"><span>Field notes</span><span>2 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start"><!-- title: A patch wearing Satoshi's name -->
+<!-- summary: In 2013 a code patch entered Bitcoin with Satoshi Nakamoto in its author field. A nearby transaction demonstrated an HTML script tag. Neither was proof of identity. -->
+<!-- order: 24 -->
+<h1>A patch wearing Satoshi's name</h1>
+<p class="lead">The transaction looked like an email from Satoshi. It named a familiar address,
+carried a software patch, and arrived years after Satoshi had disappeared. But a name in a
+message is not a signature.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<p>On 12 August 2013, block 251,718 included a 1,355-byte patch whose header names Satoshi
+Nakamoto as its author. The diff describes a change to an old Bitcoin-related codebase. It
+reads like correspondence from an absent maintainer, preserved in a place no mailing-list
+administrator can delete.</p>
+
+<p>There is a catch: the patch carries no cryptographic signature tying it to Satoshi. Anyone can
+put “Satoshi Nakamoto” in a text field. The chain confirms when the bytes were recorded, not who
+wrote them. The story is not “Satoshi returned”; it is that the blockchain can preserve a
+convincing claim alongside the truth.</p>
+
+<p>Fifty blocks later, another transaction carried a short HTML-and-JavaScript demonstration.
+It was a warning about what happens when a browser treats untrusted text as markup. We do not
+reproduce or execute it here. The lesson is still current: public data can contain active
+content, and a website that displays it must treat it as data.</p>
+
+<p>See <a href="https://mempool.space/block/251718">block 251,718</a>,
+<a href="https://mempool.space/block/251768">block 251,768</a> and the
+<a href="https://news.ycombinator.com/item?id=6202968">contemporaneous discussion</a>.
+The patch is also indexed in the
+<a href="https://bitcoingraffiti.net/artifact/satoshi-email-patch/">Bitcoin Graffiti archive</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: the chain authenticates bytes, not a byline</h2>
+<p>A transaction's scripts and outputs can carry arbitrary-looking data, but the Bitcoin
+protocol does not interpret a patch's “From:” line as identity metadata. A valid transaction
+proves that its inputs were authorized by their locking conditions; it does not prove that
+the author named inside an unrelated payload created it.</p>
+<p>Transaction output scripts are parsed by <a class="code" href="../code/chainmessages/txdata.py.html#L61-L79" rel="noopener"><code>txdata.py · output_scripts()</code></a> and pushed
+elements by <a class="code" href="../code/chainmessages/txdata.py.html#L82-L97" rel="noopener"><code>txdata.py · script_pushes()</code></a>. When this site renders untrusted values, it
+escapes them as text rather than interpreting HTML:
+<a class="code" href="../code/chainmessages/gallery.py.html#L22-L23" rel="noopener"><code>gallery.py · esc()</code></a>. That is why the script demonstration is described, never run.</p>
+<p class="muted">A permanent record can preserve a lie just as faithfully as a fact. The
+signature, not the display name, is what would distinguish them.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://mempool.space/block/251718">Block 251,718</a> and <a href="https://mempool.space/block/251768">block 251,768</a> — the chain records, which do not authenticate the claimed sender.</li>
+<li><a href="https://bitcoingraffiti.net/artifact/satoshi-email-patch/">Bitcoin Graffiti’s artifact entry</a> — the catalogue transcription and context.</li>
+<li><a href="https://news.ycombinator.com/item?id=6202968">Contemporary Hacker News discussion</a> — how the posts were interpreted in 2013.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from words left behind</h2><div class="cards"><a class="card reveal" href="../stories/genesis.html"><span class="card-top"><span class="card-tag">Words left behind</span><span class="card-index">FILE 01</span></span><h3>The headline in block 0</h3><p>Satoshi&#x27;s newspaper headline, 50 bitcoin that can never be spent, and a six-day silence nobody has explained.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/eligius-prayers.html"><span class="card-top"><span class="card-tag">Words left behind</span><span class="card-index">FILE 02</span></span><h3>A prayer, one block at a time</h3><p>In 2011, Eligius blocks carried fragments of Latin liturgical text; months later, the pool&#x27;s last recovered line was a five-word mystery.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/haobtc-guestbook.html"><span class="card-top"><span class="card-tag">Words left behind</span><span class="card-index">FILE 03</span></span><h3>A guest book in the blocks</h3><p>In 2016 and 2017 the HaoBTC pool filled almost 1,500 blocks with lines from its users: poems, jokes, regrets and a proposal answered 17 blocks later.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

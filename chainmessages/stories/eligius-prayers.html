@@ -1,15 +1,16 @@
 ﻿<!-- title: A prayer, one block at a time -->
-<!-- summary: In 2011 a mining pool wrote Latin litanies into Bitcoin, one block at a time, until it ran out of prayers. Its last message is still unexplained. -->
+<!-- summary: In 2011, Eligius blocks carried fragments of Latin liturgical text; months later, the pool's last recovered line was a five-word mystery. -->
 <!-- order: 2 -->
 <h1>A prayer, one block at a time</h1>
 <p class="lead">For two and a half years, no human words appeared in Bitcoin. Then a mining pool
-began to pray.</p>
+began including liturgical text in its coinbase messages.</p>
 
-<p>Eligius was one of the early Bitcoin mining pools, run by the Bitcoin developer Luke Dashjr. It
-is named after Saint Eligius, a seventh-century goldsmith who ran the royal mint of the Frankish
-king and became the patron saint of metalworkers and coin makers. In 2011 the pool did something
-no one had done since Satoshi: it wrote sentences into its blocks. The first one, in block 139,690,
-is the opening of a Latin litany, the <em>Divine Praises</em>:</p>
+<p>Eligius was an early Bitcoin mining pool founded by developer Luke Dashjr, known in Bitcoin
+as Luke-Jr. Its name comes from Saint Eligius, a seventh-century goldsmith who ran the royal mint
+of the Frankish king and became the patron saint of metalworkers and coin makers. In 2011,
+coinbase messages bearing the Eligius tag included fragments from the Latin litany
+<em>Divine Praises</em>. The tag identifies the pool, not the person who selected each message;
+these records do not establish the beliefs of the pool's founder:</p>
 
 {{quote:Benedictus Deus. Benedictum Nomen}}
 
@@ -52,15 +53,17 @@ pool looking for workers:</p>
 {{quote:The harvest indeed is great, but the labourers are few}}
 
 <h2>The last message</h2>
-<p>By the end of 2011 the litany was over. In 94 messages Eligius had written whole prayers into
-the chain. Then, in January 2012, one more line appeared. It had nothing to do with prayer:</p>
+<p>By the end of 2011 the litany was over. In 94 messages, blocks tagged Eligius carried the
+text. The last recovered line, in January 2012, was different:</p>
 
 {{quote:Stack is innocent}}
 
-<p>Who Stack was, and what they were accused of, the chain does not say. It is the pool's last
-message in the archive.</p>
+<p>The block records the sentence and its pool tag, but gives no context for “Stack” or the
+claim. That unresolved line is the final note in the collection.</p>
 
-<p><a href="../archive.html?q=eligius">See all Eligius messages in the archive →</a></p>
+<p>Compare the quoted sequence with
+<a href="https://ourbigbook.com/cirosantilli/cool-data-embedded-in-the-bitcoin-blockchain/prayer-wars">the public prayer catalogue</a>
+or inspect the <a href="https://mempool.space/block/162425">final recovered block</a>.</p>
 
 <section class="deepdive" id="deep-dive">
 <h2>Deep dive: reconstructing a split prayer</h2>
@@ -77,15 +80,16 @@ Runs of several slashes are treated as padding, single slashes as part of the te
 messages by block number puts the halves of each prayer back in order. The "..." at the end of
 one block and the start of the next is the pool's own continuation marker, not something added
 here.</p>
-<p>Try it in the archive: search for <a href="../archive.html?q=eligius">eligius</a> and sort by
-"Oldest first".</p>
+<p>For more context on the sequence, compare the catalogue's block-ordered transcription with the
+linked public block records above.</p>
 </section>
 
 <section class="story-sources" id="sources">
 <h2>Sources &amp; references</h2>
 <ul>
 <li><a href="https://ourbigbook.com/cirosantilli/cool-data-embedded-in-the-bitcoin-blockchain/prayer-wars">Ciro Santilli’s prayer catalogue</a> — a transcription ordered by block, with the liturgical context and other writers’ replies.</li>
-<li><a href="../archive.html?q=eligius">The Eligius archive</a> — the messages recovered by this project, each linked to its first block.</li>
+<li><a href="https://en.bitcoin.it/wiki/Eligius">Bitcoin Wiki: Eligius</a> — pool history and founder attribution.</li>
+<li><a href="https://mempool.space/block/162425">Block 162,425</a> — the final recovered “Stack is innocent” message.</li>
 <li><a href="https://www.rijksmuseum.nl/en/collection/RP-P-OB-963">Rijksmuseum, <em>Saint Eligius in His Workshop</em></a> — an engraving and museum notes on the pool’s goldsmith namesake.</li>
 </ul>
 </section>

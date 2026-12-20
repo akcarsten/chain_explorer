@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Block Explorer Module Documentation.
 
 Block Explorer offers functions to retrieve information about blocks on the Bitcoin Blockchain via 'blockchain.info'
@@ -6,12 +5,13 @@ Block Explorer offers functions to retrieve information about blocks on the Bitc
 
 """
 
-from typing import Tuple
-from typing import Union
 import codecs
 import time
 import warnings
+from typing import Tuple, Union
+
 import requests
+
 from chainexplorer import util
 
 TIMEOUT = 30  # seconds per request
@@ -29,9 +29,9 @@ def __show_info(raw_block: dict) -> None:
 
     """
 
-    for key in raw_block.keys():
+    for key, value in raw_block.items():
         if key != 'tx':
-            print(key + ': ' + str(raw_block[key]))
+            print(key + ': ' + str(value))
 
 
 def get_latest_block() -> dict:
@@ -118,7 +118,7 @@ def get_multi_address(address: str) -> dict:
     return __get_json(url + address)
 
 
-def collect_messages(raw_block: dict) -> Tuple[list, list]:
+def collect_messages(raw_block: dict) -> Tuple[list, list]:  # noqa: FA100
     """Function to collect all input and output messages into two lists.
 
     Args:
@@ -164,7 +164,7 @@ def show_transactions(raw_block: dict) -> None:
 
         print(f'\n\nData of transaction: {count}\n')
 
-        for key in tx.keys():
+        for key in tx:
             print(key + ': ' + str(tx[key]))
 
 
@@ -203,7 +203,7 @@ def show_transaction_info(raw_tx: dict) -> None:
     __show_info(tx_info)
 
 
-def decode_hex_message(msg: Union[str, list]) -> list:
+def decode_hex_message(msg: Union[str, list]) -> list:  # noqa: FA100
     """Function to decode hexadecimal messages to ASCII code.
 
     Args:

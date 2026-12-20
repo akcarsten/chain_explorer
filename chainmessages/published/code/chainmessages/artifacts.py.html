@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>chainmessages/artifacts.py · source · Bitcoin Footnotes</title>
+<meta name="description" content="Decoded messages miners embedded in Bitcoin coinbase transactions, from the Genesis block onwards.">
+<meta property="og:title" content="chainmessages/artifacts.py · source">
+<meta property="og:description" content="Decoded messages miners embedded in Bitcoin coinbase transactions, from the Genesis block onwards.">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../../explore.html">Explore</a><a href="../../timeline.html">Timeline</a>
+<a href="../../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><h1><code>chainmessages/artifacts.py</code></h1><p class="muted">Source code used to build this site. Highlighted lines are the part a story links to.</p><pre class="source"><span id="L1"><a href="#L1">1</a>&quot;&quot;&quot;Carve files embedded on-chain into a private review folder.</span><span id="L2"><a href="#L2">2</a></span><span id="L3"><a href="#L3">3</a>Nothing produced here is published automatically. Decoded files are written to</span><span id="L4"><a href="#L4">4</a>``chainmessages/review`` (gitignored) together with a contact sheet. Only files</span><span id="L5"><a href="#L5">5</a>whose SHA-256 is listed in ``allowlist.json`` are copied into the site by</span><span id="L6"><a href="#L6">6</a>``build_site.py``. Blockchain data is known to contain abusive and private</span><span id="L7"><a href="#L7">7</a>material, so every image must be reviewed by a human before it is allow-listed.</span><span id="L8"><a href="#L8">8</a>&quot;&quot;&quot;</span><span id="L9"><a href="#L9">9</a></span><span id="L10"><a href="#L10">10</a>from __future__ import annotations</span><span id="L11"><a href="#L11">11</a></span><span id="L12"><a href="#L12">12</a>import hashlib</span><span id="L13"><a href="#L13">13</a>import io</span><span id="L14"><a href="#L14">14</a>import json</span><span id="L15"><a href="#L15">15</a>import re</span><span id="L16"><a href="#L16">16</a>import zlib</span><span id="L17"><a href="#L17">17</a>from pathlib import Path</span><span id="L18"><a href="#L18">18</a></span><span id="L19"><a href="#L19">19</a>from PIL import Image, ImageDraw</span><span id="L20"><a href="#L20">20</a></span><span id="L21"><a href="#L21">21</a>from chainmessages import txdata</span><span id="L22"><a href="#L22">22</a></span><span id="L23"><a href="#L23">23</a>ROOT = Path(__file__).resolve().parent</span><span id="L24"><a href="#L24">24</a>REPO = ROOT.parent</span><span id="L25"><a href="#L25">25</a>REVIEW = ROOT / &quot;review&quot;</span><span id="L26"><a href="#L26">26</a>ARTIFACTS_JSON = ROOT / &quot;data&quot; / &quot;artifacts.json&quot;</span><span id="L27"><a href="#L27">27</a></span><span id="L28"><a href="#L28">28</a># Apertus payloads: &quot;&lt;filename&gt;&lt;sep&gt;&lt;size&gt;&lt;sep&gt;&quot; followed by the file bytes,</span><span id="L29"><a href="#L29">29</a># e.g. &quot;ouroboros.png&lt;15119/&quot; or &quot;Vincent.jpg|3314*&quot;.</span><span id="L30"><a href="#L30">30</a>APERTUS_HEADER = re.compile(</span><span id="L31"><a href="#L31">31</a>    rb&quot;([\w\-.&amp;&#x27; ]{1,80}\.(?:png|jpe?g|gif|bmp|webp|txt|html?|zip|mp3|pdf))[&lt;?|](\d{1,8})[/|*?]&quot;, re.IGNORECASE</span><span id="L32"><a href="#L32">32</a>)</span><span id="L33"><a href="#L33">33</a>SIGNATURES = ((b&quot;\x89PNG\r\n\x1a\n&quot;, b&quot;IEND\xaeB`\x82&quot;), (b&quot;\xff\xd8\xff&quot;, b&quot;\xff\xd9&quot;), (b&quot;GIF8&quot;, b&quot;\x00;&quot;))</span><span id="L34"><a href="#L34">34</a>IMAGE_TYPES = {&quot;PNG&quot;, &quot;JPEG&quot;, &quot;GIF&quot;, &quot;BMP&quot;, &quot;WEBP&quot;}</span><span id="L35"><a href="#L35">35</a></span><span id="L36"><a href="#L36">36</a>WHITEPAPER_TX = &quot;54e48e5f5c656b26c3bca14a8c95aa583d07ebe84dde3b7dd4a78f4e4186e713&quot;</span><span id="L37"><a href="#L37">37</a>WHITEPAPER_SHA256 = &quot;b1674191a88ec5cdd733e4240a81803105dc412d6c6708d53ab94fc248f4f553&quot;</span><span id="L38"><a href="#L38">38</a>UPLOADER_TX = &quot;4b72a223007eab8a951d43edc171befeabc7b5dca4213770c88e09ba5b936e17&quot;</span><span id="L39"><a href="#L39">39</a>DOWNLOADER_TX = &quot;6c53cd987119ef797d5adccd76241247988a0a5ef783572a9972e7371c5fb0cc&quot;</span><span id="L40"><a href="#L40">40</a>LOGO_TXS = (</span><span id="L41"><a href="#L41">41</a>    &quot;ceb1a7fb57ef8b75ac59b56dd859d5cb3ab5c31168aa55eb3819cd5ddbd3d806&quot;,</span><span id="L42"><a href="#L42">42</a>    &quot;9173744691ac25f3cd94f35d4fc0e0a2b9d1ab17b4fe562acc07660552f95518&quot;,</span><span id="L43"><a href="#L43">43</a>)</span><span id="L44"><a href="#L44">44</a>TRIBUTE_TX = &quot;930a2114cdaa86e1fac46d15c74e81c09eee1d4150ff9d48e76cb0697d8e1d72&quot;</span><span id="L45"><a href="#L45">45</a></span><span id="L46"><a href="#L46">46</a></span><span id="L47"><a href="#L47">47</a>def sha256(data: bytes) -&gt; str:</span><span id="L48"><a href="#L48">48</a>    return hashlib.sha256(data).hexdigest()</span><span id="L49"><a href="#L49">49</a></span><span id="L50"><a href="#L50">50</a></span><span id="L51"><a href="#L51">51</a>def image_info(data: bytes) -&gt; tuple[str, int, int] | None:</span><span id="L52"><a href="#L52">52</a>    try:</span><span id="L53"><a href="#L53">53</a>        with Image.open(io.BytesIO(data)) as im:</span><span id="L54"><a href="#L54">54</a>            im.load()</span><span id="L55"><a href="#L55">55</a>            if im.format in IMAGE_TYPES:</span><span id="L56"><a href="#L56">56</a>                return im.format, im.width, im.height</span><span id="L57"><a href="#L57">57</a>    except (OSError, ValueError, SyntaxError, EOFError, Image.DecompressionBombError):</span><span id="L58"><a href="#L58">58</a>        return None</span><span id="L59"><a href="#L59">59</a>    return None</span><span id="L60"><a href="#L60">60</a></span><span id="L61"><a href="#L61">61</a></span><span id="L62"><a href="#L62">62</a>def carve_apertus(payload: bytes) -&gt; list[tuple[str, bytes]]:</span><span id="L63"><a href="#L63">63</a>    &quot;&quot;&quot;Return (filename, data) for every Apertus file header in a payload.&quot;&quot;&quot;</span><span id="L64"><a href="#L64">64</a>    files = []</span><span id="L65"><a href="#L65">65</a>    for match in APERTUS_HEADER.finditer(payload):</span><span id="L66"><a href="#L66">66</a>        size = int(match.group(2))</span><span id="L67"><a href="#L67">67</a>        start = match.end()</span><span id="L68"><a href="#L68">68</a>        data = payload[start : start + size]</span><span id="L69"><a href="#L69">69</a>        if len(data) == size and size &gt; 0:</span><span id="L70"><a href="#L70">70</a>            files.append((match.group(1).decode(&quot;latin1&quot;), data))</span><span id="L71"><a href="#L71">71</a>    return files</span><span id="L72"><a href="#L72">72</a></span><span id="L73"><a href="#L73">73</a></span><span id="L74"><a href="#L74">74</a>def carve_signatures(payload: bytes) -&gt; list[bytes]:</span><span id="L75"><a href="#L75">75</a>    &quot;&quot;&quot;Carve images by magic bytes up to the last end marker that still</span><span id="L76"><a href="#L76">76</a>    yields a decodable image (for payloads without a usable header).&quot;&quot;&quot;</span><span id="L77"><a href="#L77">77</a>    found = []</span><span id="L78"><a href="#L78">78</a>    for start_sig, end_sig in SIGNATURES:</span><span id="L79"><a href="#L79">79</a>        start = payload.find(start_sig)</span><span id="L80"><a href="#L80">80</a>        while start &gt;= 0:</span><span id="L81"><a href="#L81">81</a>            end = payload.rfind(end_sig)</span><span id="L82"><a href="#L82">82</a>            while end &gt; start:</span><span id="L83"><a href="#L83">83</a>                data = payload[start : end + len(end_sig)]</span><span id="L84"><a href="#L84">84</a>                if image_info(data):</span><span id="L85"><a href="#L85">85</a>                    found.append(data)</span><span id="L86"><a href="#L86">86</a>                    break</span><span id="L87"><a href="#L87">87</a>                end = payload.rfind(end_sig, start, end)</span><span id="L88"><a href="#L88">88</a>            start = payload.find(start_sig, start + 1)</span><span id="L89"><a href="#L89">89</a>    return found</span><span id="L90"><a href="#L90">90</a></span><span id="L91"><a href="#L91">91</a></span><span id="L92"><a href="#L92">92</a>def apertus_candidates() -&gt; list[dict]:</span><span id="L93"><a href="#L93">93</a>    results = []</span><span id="L94"><a href="#L94">94</a>    for raw in sorted((REPO / &quot;atomsea&quot;).glob(&quot;*/rawdata.txt&quot;)):</span><span id="L95"><a href="#L95">95</a>        root_tx = raw.parent.name</span><span id="L96"><a href="#L96">96</a>        try:</span><span id="L97"><a href="#L97">97</a>            payload = bytes.fromhex(raw.read_text().strip())</span><span id="L98"><a href="#L98">98</a>        except ValueError:</span><span id="L99"><a href="#L99">99</a>            continue</span><span id="L100"><a href="#L100">100</a>        headed = carve_apertus(payload)</span><span id="L101"><a href="#L101">101</a>        for name, data in headed:</span><span id="L102"><a href="#L102">102</a>            results.append({&quot;source&quot;: &quot;apertus&quot;, &quot;root_tx&quot;: root_tx, &quot;name&quot;: name, &quot;data&quot;: data})</span><span id="L103"><a href="#L103">103</a>        if not any(image_info(data) for _, data in headed):</span><span id="L104"><a href="#L104">104</a>            for data in carve_signatures(payload):</span><span id="L105"><a href="#L105">105</a>                results.append({&quot;source&quot;: &quot;apertus&quot;, &quot;root_tx&quot;: root_tx, &quot;name&quot;: &quot;untitled&quot;, &quot;data&quot;: data})</span><span id="L106"><a href="#L106">106</a>    return results</span><span id="L107"><a href="#L107">107</a></span><span id="L108"><a href="#L108">108</a></span><span id="L109"><a href="#L109">109</a>def chain_candidates() -&gt; list[dict]:</span><span id="L110"><a href="#L110">110</a>    &quot;&quot;&quot;Well-documented files decoded directly from transactions.&quot;&quot;&quot;</span><span id="L111"><a href="#L111">111</a>    found = []</span><span id="L112"><a href="#L112">112</a></span><span id="L113"><a href="#L113">113</a>    data, ok = txdata.uploader_file(txdata.raw_tx(WHITEPAPER_TX))</span><span id="L114"><a href="#L114">114</a>    if ok and sha256(data) == WHITEPAPER_SHA256:</span><span id="L115"><a href="#L115">115</a>        found.append({&quot;source&quot;: &quot;uploader&quot;, &quot;root_tx&quot;: WHITEPAPER_TX, &quot;name&quot;: &quot;bitcoin.pdf&quot;, &quot;data&quot;: data})</span><span id="L116"><a href="#L116">116</a></span><span id="L117"><a href="#L117">117</a>    for tx, name in ((UPLOADER_TX, &quot;satoshi-uploader.py&quot;), (DOWNLOADER_TX, &quot;satoshi-downloader.py&quot;)):</span><span id="L118"><a href="#L118">118</a>        data, ok = txdata.uploader_file(txdata.raw_tx(tx))</span><span id="L119"><a href="#L119">119</a>        if ok:</span><span id="L120"><a href="#L120">120</a>            found.append({&quot;source&quot;: &quot;uploader&quot;, &quot;root_tx&quot;: tx, &quot;name&quot;: name, &quot;data&quot;: data})</span><span id="L121"><a href="#L121">121</a></span><span id="L122"><a href="#L122">122</a>    yenc = b&quot;&quot;.join(txdata.p2pkh_payload(txdata.raw_tx(tx)) for tx in LOGO_TXS)</span><span id="L123"><a href="#L123">123</a>    logo = txdata.yenc_decode(yenc[: yenc.find(b&quot;=yend&quot;)])</span><span id="L124"><a href="#L124">124</a>    crc = re.search(rb&quot;crc32=([0-9a-f]{8})&quot;, yenc)</span><span id="L125"><a href="#L125">125</a>    if crc and zlib.crc32(logo) == int(crc.group(1), 16):</span><span id="L126"><a href="#L126">126</a>        found.append({&quot;source&quot;: &quot;yenc&quot;, &quot;root_tx&quot;: LOGO_TXS[0], &quot;name&quot;: &quot;bitcoin.jpg&quot;, &quot;data&quot;: logo})</span><span id="L127"><a href="#L127">127</a></span><span id="L128"><a href="#L128">128</a>    tribute = txdata.p2pkh_payload(txdata.raw_tx(TRIBUTE_TX))</span><span id="L129"><a href="#L129">129</a>    start, end = tribute.find(b&quot;---BEGIN TRIBUTE&quot;), tribute.find(b&quot;----END TRIBUTE----&quot;)</span><span id="L130"><a href="#L130">130</a>    if start &gt;= 0 and end &gt;= 0:</span><span id="L131"><a href="#L131">131</a>        text = tribute[start : end + 20].decode(&quot;latin1&quot;)</span><span id="L132"><a href="#L132">132</a>        lines = &quot;\n&quot;.join(text[i : i + 20] for i in range(0, len(text), 20))</span><span id="L133"><a href="#L133">133</a>        found.append({&quot;source&quot;: &quot;p2pkh&quot;, &quot;root_tx&quot;: TRIBUTE_TX, &quot;name&quot;: &quot;len-sassaman-tribute.txt&quot;, &quot;data&quot;: lines.encode()})</span><span id="L134"><a href="#L134">134</a>    return found</span><span id="L135"><a href="#L135">135</a></span><span id="L136"><a href="#L136">136</a></span><span id="L137"><a href="#L137">137</a>def contact_sheet(items: list[dict], path: Path, tile: int = 200) -&gt; None:</span><span id="L138"><a href="#L138">138</a>    images = [it for it in items if it.get(&quot;format&quot;)]</span><span id="L139"><a href="#L139">139</a>    cols = 6</span><span id="L140"><a href="#L140">140</a>    rows = max(1, -(-len(images) // cols))</span><span id="L141"><a href="#L141">141</a>    sheet = Image.new(&quot;RGB&quot;, (cols * tile, rows * (tile + 30)), &quot;white&quot;)</span><span id="L142"><a href="#L142">142</a>    draw = ImageDraw.Draw(sheet)</span><span id="L143"><a href="#L143">143</a>    for n, item in enumerate(images):</span><span id="L144"><a href="#L144">144</a>        x, y = (n % cols) * tile, (n // cols) * (tile + 30)</span><span id="L145"><a href="#L145">145</a>        with Image.open(io.BytesIO(item[&quot;data&quot;])) as im:</span><span id="L146"><a href="#L146">146</a>            im = im.convert(&quot;RGB&quot;)</span><span id="L147"><a href="#L147">147</a>            im.thumbnail((tile - 10, tile - 10))</span><span id="L148"><a href="#L148">148</a>            sheet.paste(im, (x + 5, y + 5))</span><span id="L149"><a href="#L149">149</a>        draw.text((x + 5, y + tile), f&quot;{item[&#x27;sha256&#x27;][:10]} {item[&#x27;name&#x27;][:20]}&quot;, fill=&quot;black&quot;)</span><span id="L150"><a href="#L150">150</a>    sheet.save(path)</span><span id="L151"><a href="#L151">151</a></span><span id="L152"><a href="#L152">152</a></span><span id="L153"><a href="#L153">153</a>def main() -&gt; None:</span><span id="L154"><a href="#L154">154</a>    items = chain_candidates() + apertus_candidates()</span><span id="L155"><a href="#L155">155</a>    seen: dict[str, dict] = {}</span><span id="L156"><a href="#L156">156</a>    for item in items:</span><span id="L157"><a href="#L157">157</a>        item[&quot;sha256&quot;] = sha256(item[&quot;data&quot;])</span><span id="L158"><a href="#L158">158</a>        info = image_info(item[&quot;data&quot;])</span><span id="L159"><a href="#L159">159</a>        if info:</span><span id="L160"><a href="#L160">160</a>            item[&quot;format&quot;], item[&quot;width&quot;], item[&quot;height&quot;] = info</span><span id="L161"><a href="#L161">161</a>        seen.setdefault(item[&quot;sha256&quot;], item)</span><span id="L162"><a href="#L162">162</a>    unique = list(seen.values())</span><span id="L163"><a href="#L163">163</a></span><span id="L164"><a href="#L164">164</a>    REVIEW.mkdir(exist_ok=True)</span><span id="L165"><a href="#L165">165</a>    for item in unique:</span><span id="L166"><a href="#L166">166</a>        suffix = f&quot;.{item[&#x27;format&#x27;].lower()}&quot; if item.get(&quot;format&quot;) else Path(item[&quot;name&quot;]).suffix or &quot;.bin&quot;</span><span id="L167"><a href="#L167">167</a>        (REVIEW / f&quot;{item[&#x27;sha256&#x27;][:16]}{suffix}&quot;).write_bytes(item[&quot;data&quot;])</span><span id="L168"><a href="#L168">168</a>    contact_sheet(unique, REVIEW / &quot;contact_sheet.png&quot;)</span><span id="L169"><a href="#L169">169</a></span><span id="L170"><a href="#L170">170</a>    meta = [{k: v for k, v in item.items() if k != &quot;data&quot;} | {&quot;bytes&quot;: len(item[&quot;data&quot;])} for item in unique]</span><span id="L171"><a href="#L171">171</a>    ARTIFACTS_JSON.write_text(json.dumps(meta, indent=1), encoding=&quot;utf-8&quot;)</span><span id="L172"><a href="#L172">172</a>    images = sum(1 for m in meta if m.get(&quot;format&quot;))</span><span id="L173"><a href="#L173">173</a>    print(f&quot;{len(meta)} unique files ({images} images) written to {REVIEW}&quot;)</span><span id="L174"><a href="#L174">174</a></span><span id="L175"><a href="#L175">175</a></span><span id="L176"><a href="#L176">176</a>if __name__ == &quot;__main__&quot;:</span><span id="L177"><a href="#L177">177</a>    main()</span></pre><script>
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const a = +m[1], b = +(m[2] || m[1]);
+  for (let n = a; n <= b; n++) document.getElementById("L" + n)?.classList.add("hl");
+  document.getElementById("L" + a)?.scrollIntoView({block: "center"});
+}
+</script></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../../about.html">About &amp; methods</a> ·
+<a href="../../explore.html">Explore the stories</a> ·
+<a href="../../impressum.html">Legal notice</a> ·
+<a href="../../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

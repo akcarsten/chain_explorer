@@ -1,7 +1,8 @@
-import pytest
 import os
-import chainexplorer.util as util
 
+import pytest
+
+from chainexplorer import util
 
 jpg_strings_new = [
     ({'png': [[], []], 'jpg': [[20], [72]], 'gif': [[], []], 'zip': [[], []], 'mp3': [[], []]},

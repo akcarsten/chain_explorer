@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>chainmessages/txdata.py · source · Bitcoin Footnotes</title>
+<meta name="description" content="Decoded messages miners embedded in Bitcoin coinbase transactions, from the Genesis block onwards.">
+<meta property="og:title" content="chainmessages/txdata.py · source">
+<meta property="og:description" content="Decoded messages miners embedded in Bitcoin coinbase transactions, from the Genesis block onwards.">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../../explore.html">Explore</a><a href="../../timeline.html">Timeline</a>
+<a href="../../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><h1><code>chainmessages/txdata.py</code></h1><p class="muted">Source code used to build this site. Highlighted lines are the part a story links to.</p><pre class="source"><span id="L1"><a href="#L1">1</a>&quot;&quot;&quot;Fetch raw Bitcoin transactions and decode data embedded in their outputs.</span><span id="L2"><a href="#L2">2</a></span><span id="L3"><a href="#L3">3</a>Raw transactions come from the public mempool.space API and are cached in</span><span id="L4"><a href="#L4">4</a>``chainmessages/data/cache`` so the pipeline only hits the network once.</span><span id="L5"><a href="#L5">5</a>&quot;&quot;&quot;</span><span id="L6"><a href="#L6">6</a></span><span id="L7"><a href="#L7">7</a>from __future__ import annotations</span><span id="L8"><a href="#L8">8</a></span><span id="L9"><a href="#L9">9</a>import json</span><span id="L10"><a href="#L10">10</a>import time</span><span id="L11"><a href="#L11">11</a>import urllib.request</span><span id="L12"><a href="#L12">12</a>import zlib</span><span id="L13"><a href="#L13">13</a>from pathlib import Path</span><span id="L14"><a href="#L14">14</a></span><span id="L15"><a href="#L15">15</a>ROOT = Path(__file__).resolve().parent</span><span id="L16"><a href="#L16">16</a>CACHE_DIR = ROOT / &quot;data&quot; / &quot;cache&quot;</span><span id="L17"><a href="#L17">17</a>API = &quot;https://mempool.space/api&quot;</span><span id="L18"><a href="#L18">18</a></span><span id="L19"><a href="#L19">19</a></span><span id="L20"><a href="#L20">20</a>def get(url: str) -&gt; bytes:</span><span id="L21"><a href="#L21">21</a>    &quot;&quot;&quot;GET a URL, retrying transient network errors.&quot;&quot;&quot;</span><span id="L22"><a href="#L22">22</a>    for attempt in range(3):</span><span id="L23"><a href="#L23">23</a>        try:</span><span id="L24"><a href="#L24">24</a>            req = urllib.request.Request(url, headers={&quot;User-Agent&quot;: &quot;chainmessages&quot;})</span><span id="L25"><a href="#L25">25</a>            with urllib.request.urlopen(req, timeout=30) as resp:</span><span id="L26"><a href="#L26">26</a>                return resp.read()</span><span id="L27"><a href="#L27">27</a>        except OSError:</span><span id="L28"><a href="#L28">28</a>            if attempt == 2:</span><span id="L29"><a href="#L29">29</a>                raise</span><span id="L30"><a href="#L30">30</a>            time.sleep(2 * (attempt + 1))</span><span id="L31"><a href="#L31">31</a>    raise RuntimeError(&quot;unreachable&quot;)</span><span id="L32"><a href="#L32">32</a></span><span id="L33"><a href="#L33">33</a></span><span id="L34"><a href="#L34">34</a>def cached(name: str, url: str) -&gt; bytes:</span><span id="L35"><a href="#L35">35</a>    path = CACHE_DIR / name</span><span id="L36"><a href="#L36">36</a>    if path.exists():</span><span id="L37"><a href="#L37">37</a>        return path.read_bytes()</span><span id="L38"><a href="#L38">38</a>    data = get(url)</span><span id="L39"><a href="#L39">39</a>    CACHE_DIR.mkdir(parents=True, exist_ok=True)</span><span id="L40"><a href="#L40">40</a>    path.write_bytes(data)</span><span id="L41"><a href="#L41">41</a>    time.sleep(0.3)</span><span id="L42"><a href="#L42">42</a>    return data</span><span id="L43"><a href="#L43">43</a></span><span id="L44"><a href="#L44">44</a></span><span id="L45"><a href="#L45">45</a>def raw_tx(txid: str) -&gt; bytes:</span><span id="L46"><a href="#L46">46</a>    return bytes.fromhex(cached(f&quot;{txid}.hex&quot;, f&quot;{API}/tx/{txid}/hex&quot;).decode().strip())</span><span id="L47"><a href="#L47">47</a></span><span id="L48"><a href="#L48">48</a></span><span id="L49"><a href="#L49">49</a>def tx_status(txid: str) -&gt; dict:</span><span id="L50"><a href="#L50">50</a>    return json.loads(cached(f&quot;{txid}.status.json&quot;, f&quot;{API}/tx/{txid}/status&quot;))</span><span id="L51"><a href="#L51">51</a></span><span id="L52"><a href="#L52">52</a></span><span id="L53"><a href="#L53">53</a>def _varint(data: bytes, i: int) -&gt; tuple[int, int]:</span><span id="L54"><a href="#L54">54</a>    first = data[i]</span><span id="L55"><a href="#L55">55</a>    if first &lt; 0xFD:</span><span id="L56"><a href="#L56">56</a>        return first, i + 1</span><span id="L57"><a href="#L57">57</a>    width = {0xFD: 2, 0xFE: 4, 0xFF: 8}[first]</span><span id="L58"><a href="#L58">58</a>    return int.from_bytes(data[i + 1 : i + 1 + width], &quot;little&quot;), i + 1 + width</span><span id="L59"><a href="#L59">59</a></span><span id="L60"><a href="#L60">60</a></span><span id="L61"><a href="#L61">61</a>def output_scripts(tx: bytes) -&gt; list[tuple[int, bytes]]:</span><span id="L62"><a href="#L62">62</a>    &quot;&quot;&quot;Return (value in satoshis, scriptPubKey) for each output of a raw tx.&quot;&quot;&quot;</span><span id="L63"><a href="#L63">63</a>    i = 4</span><span id="L64"><a href="#L64">64</a>    segwit = tx[i] == 0 and tx[i + 1] == 1</span><span id="L65"><a href="#L65">65</a>    if segwit:</span><span id="L66"><a href="#L66">66</a>        i += 2</span><span id="L67"><a href="#L67">67</a>    n_in, i = _varint(tx, i)</span><span id="L68"><a href="#L68">68</a>    for _ in range(n_in):</span><span id="L69"><a href="#L69">69</a>        i += 36</span><span id="L70"><a href="#L70">70</a>        size, i = _varint(tx, i)</span><span id="L71"><a href="#L71">71</a>        i += size + 4</span><span id="L72"><a href="#L72">72</a>    n_out, i = _varint(tx, i)</span><span id="L73"><a href="#L73">73</a>    outputs = []</span><span id="L74"><a href="#L74">74</a>    for _ in range(n_out):</span><span id="L75"><a href="#L75">75</a>        value = int.from_bytes(tx[i : i + 8], &quot;little&quot;)</span><span id="L76"><a href="#L76">76</a>        size, i = _varint(tx, i + 8)</span><span id="L77"><a href="#L77">77</a>        outputs.append((value, tx[i : i + size]))</span><span id="L78"><a href="#L78">78</a>        i += size</span><span id="L79"><a href="#L79">79</a>    return outputs</span><span id="L80"><a href="#L80">80</a></span><span id="L81"><a href="#L81">81</a></span><span id="L82"><a href="#L82">82</a>def script_pushes(script: bytes) -&gt; list[bytes]:</span><span id="L83"><a href="#L83">83</a>    pushes, i = [], 0</span><span id="L84"><a href="#L84">84</a>    while i &lt; len(script):</span><span id="L85"><a href="#L85">85</a>        op = script[i]</span><span id="L86"><a href="#L86">86</a>        i += 1</span><span id="L87"><a href="#L87">87</a>        if 1 &lt;= op &lt;= 75:</span><span id="L88"><a href="#L88">88</a>            size = op</span><span id="L89"><a href="#L89">89</a>        elif op in (76, 77, 78):</span><span id="L90"><a href="#L90">90</a>            width = {76: 1, 77: 2, 78: 4}[op]</span><span id="L91"><a href="#L91">91</a>            size = int.from_bytes(script[i : i + width], &quot;little&quot;)</span><span id="L92"><a href="#L92">92</a>            i += width</span><span id="L93"><a href="#L93">93</a>        else:</span><span id="L94"><a href="#L94">94</a>            continue</span><span id="L95"><a href="#L95">95</a>        pushes.append(script[i : i + size])</span><span id="L96"><a href="#L96">96</a>        i += size</span><span id="L97"><a href="#L97">97</a>    return pushes</span><span id="L98"><a href="#L98">98</a></span><span id="L99"><a href="#L99">99</a></span><span id="L100"><a href="#L100">100</a>def multisig_payload(tx: bytes) -&gt; bytes:</span><span id="L101"><a href="#L101">101</a>    &quot;&quot;&quot;Concatenate the fake public keys of bare multisig outputs (the format</span><span id="L102"><a href="#L102">102</a>    of the 2013 &#x27;Satoshi&#x27; uploader tool).&quot;&quot;&quot;</span><span id="L103"><a href="#L103">103</a>    data = b&quot;&quot;</span><span id="L104"><a href="#L104">104</a>    for _, script in output_scripts(tx):</span><span id="L105"><a href="#L105">105</a>        if script and script[-1] == 0xAE:  # OP_CHECKMULTISIG</span><span id="L106"><a href="#L106">106</a>            data += b&quot;&quot;.join(script_pushes(script))</span><span id="L107"><a href="#L107">107</a>    return data</span><span id="L108"><a href="#L108">108</a></span><span id="L109"><a href="#L109">109</a></span><span id="L110"><a href="#L110">110</a>def uploader_file(tx: bytes) -&gt; tuple[bytes, bool]:</span><span id="L111"><a href="#L111">111</a>    &quot;&quot;&quot;Decode an uploader payload: 4-byte length, 4-byte CRC32, data.</span><span id="L112"><a href="#L112">112</a>    Returns the data and whether the checksum matched.&quot;&quot;&quot;</span><span id="L113"><a href="#L113">113</a>    payload = multisig_payload(tx)</span><span id="L114"><a href="#L114">114</a>    length = int.from_bytes(payload[:4], &quot;little&quot;)</span><span id="L115"><a href="#L115">115</a>    checksum = int.from_bytes(payload[4:8], &quot;little&quot;)</span><span id="L116"><a href="#L116">116</a>    data = payload[8 : 8 + length]</span><span id="L117"><a href="#L117">117</a>    return data, zlib.crc32(data) == checksum</span><span id="L118"><a href="#L118">118</a></span><span id="L119"><a href="#L119">119</a></span><span id="L120"><a href="#L120">120</a>def p2pkh_payload(tx: bytes) -&gt; bytes:</span><span id="L121"><a href="#L121">121</a>    &quot;&quot;&quot;Concatenate 20-byte &#x27;addresses&#x27; of P2PKH outputs, where fake addresses</span><span id="L122"><a href="#L122">122</a>    were used to store data.&quot;&quot;&quot;</span><span id="L123"><a href="#L123">123</a>    data = b&quot;&quot;</span><span id="L124"><a href="#L124">124</a>    for _, script in output_scripts(tx):</span><span id="L125"><a href="#L125">125</a>        if len(script) == 25 and script[:3] == b&quot;\x76\xa9\x14&quot; and script[-2:] == b&quot;\x88\xac&quot;:</span><span id="L126"><a href="#L126">126</a>            data += script[3:23]</span><span id="L127"><a href="#L127">127</a>    return data</span><span id="L128"><a href="#L128">128</a></span><span id="L129"><a href="#L129">129</a></span><span id="L130"><a href="#L130">130</a>def op_return_payload(tx: bytes) -&gt; bytes:</span><span id="L131"><a href="#L131">131</a>    data = b&quot;&quot;</span><span id="L132"><a href="#L132">132</a>    for _, script in output_scripts(tx):</span><span id="L133"><a href="#L133">133</a>        if script[:1] == b&quot;\x6a&quot;:</span><span id="L134"><a href="#L134">134</a>            data += b&quot;&quot;.join(script_pushes(script[1:]))</span><span id="L135"><a href="#L135">135</a>    return data</span><span id="L136"><a href="#L136">136</a></span><span id="L137"><a href="#L137">137</a></span><span id="L138"><a href="#L138">138</a>def yenc_decode(text: bytes) -&gt; bytes:</span><span id="L139"><a href="#L139">139</a>    &quot;&quot;&quot;Decode a single-part yEnc block (=ybegin ... =yend).&quot;&quot;&quot;</span><span id="L140"><a href="#L140">140</a>    lines = text.split(b&quot;\n&quot;)</span><span id="L141"><a href="#L141">141</a>    body = [ln.rstrip(b&quot;\r&quot;) for ln in lines if not ln.startswith((b&quot;=ybegin&quot;, b&quot;=yend&quot;, b&quot;=ypart&quot;))]</span><span id="L142"><a href="#L142">142</a>    out, escape = bytearray(), False</span><span id="L143"><a href="#L143">143</a>    for byte in b&quot;&quot;.join(body):</span><span id="L144"><a href="#L144">144</a>        if escape:</span><span id="L145"><a href="#L145">145</a>            out.append((byte - 64 - 42) % 256)</span><span id="L146"><a href="#L146">146</a>            escape = False</span><span id="L147"><a href="#L147">147</a>        elif byte == ord(&quot;=&quot;):</span><span id="L148"><a href="#L148">148</a>            escape = True</span><span id="L149"><a href="#L149">149</a>        else:</span><span id="L150"><a href="#L150">150</a>            out.append((byte - 42) % 256)</span><span id="L151"><a href="#L151">151</a>    return bytes(out)</span></pre><script>
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const a = +m[1], b = +(m[2] || m[1]);
+  for (let n = a; n <= b; n++) document.getElementById("L" + n)?.classList.add("hl");
+  document.getElementById("L" + a)?.scrollIntoView({block: "center"});
+}
+</script></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../../about.html">About &amp; methods</a> ·
+<a href="../../explore.html">Explore the stories</a> ·
+<a href="../../impressum.html">Legal notice</a> ·
+<a href="../../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

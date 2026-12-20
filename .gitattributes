@@ -1,0 +1,3 @@
+# The on-chain ASCII tribute includes significant trailing spaces.
+chainmessages/published/gallery.html whitespace=-blank-at-eol
+chainmessages/published/stories/on-chain-images.html whitespace=-blank-at-eol

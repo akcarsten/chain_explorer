@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mt. Gox went silent. Bitcoin answered. · Bitcoin Footnotes</title>
+<meta name="description" content="In four February 2014 blocks, the chain filled with farewells, anger, a deliberately dead address and a tiny ASCII seal.">
+<meta property="og:title" content="Mt. Gox went silent. Bitcoin answered.">
+<meta property="og:description" content="In four February 2014 blocks, the chain filled with farewells, anger, a deliberately dead address and a tiny ASCII seal.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Turning points · Case file 19</p><h1>Mt. Gox went silent. Bitcoin answered.</h1><p class="lead">In four February 2014 blocks, the chain filled with farewells, anger, a deliberately dead address and a tiny ASCII seal.</p><div class="story-meta"><span>Field notes</span><span>2 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start"><!-- title: Mt. Gox went silent. Bitcoin answered. -->
+<!-- summary: In four February 2014 blocks, the chain filled with farewells, anger, a deliberately dead address and a tiny ASCII seal. -->
+<!-- order: 19 -->
+<h1>Mt. Gox went silent. Bitcoin answered.</h1>
+<p class="lead">For years, Mt. Gox was the exchange many people used to enter Bitcoin. In February
+2014, withdrawals stopped. Then the exchange's name began appearing in the blockchain—not as
+money, but as grief, rage and a joke that nobody could take back.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<p>Mt. Gox halted bitcoin withdrawals on 7 February. On 28 February it filed for bankruptcy
+protection and said about 850,000 BTC were missing; roughly 200,000 BTC were later found in an
+old-format wallet. The chain messages below arrived while the crisis was still unfolding. They
+are reactions, not evidence about the cause of the loss.</p>
+
+<p>On 25 February, block 287,731 carried a 76-byte farewell. Forty-four blocks later, another
+transaction sent a blunt message. The next day, block 287,826 recorded a Base58 address whose
+prefix turned the exchange's name into a burn notice. On 27 February, an 87-byte ASCII image
+appeared in block 288,013: a small seal in the middle of the panic.</p>
+
+<p>These are tiny artifacts beside the exchange's enormous collapse, but they mark the moment
+when a private crisis became public inscription. The messages were not official statements and
+do not explain what happened to customer funds. They are traces of how strangers reacted while
+the story was still unfolding.</p>
+
+<figure class="story-diagram">
+  <figcaption><b>Three days of messages.</b> Follow the blocks in order as the exchange went quiet.</figcaption>
+  <ol class="story-steps">
+    <li><b>25 February 2014</b><span><a href="https://mempool.space/block/287731">287,731</a> · Farewell<br><a href="https://mempool.space/block/287775">287,775</a> · An angry reply</span></li>
+    <li><b>26 February 2014</b><span><a href="https://mempool.space/block/287826">287,826</a> · A burn address bearing the exchange’s name.</span></li>
+    <li><b>27 February 2014</b><span><a href="https://mempool.space/block/288013">288,013</a> · A small seal drawn in ASCII.</span></li>
+  </ol>
+</figure>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: four messages, three storage tricks</h2>
+<p>The farewell and angry message use OP_RETURN: an output explicitly marked unspendable, with
+a small data payload. The burn address takes the opposite approach. It looks like an address,
+but its readable prefix was constructed from text rather than derived from a public key. The
+ASCII seal splits its bytes across fake P2PKH outputs.</p>
+<p>Our parsers for these forms are <a class="code" href="../code/chainmessages/txdata.py.html#L130-L135" rel="noopener"><code>txdata.py · op_return_payload()</code></a>,
+<a class="code" href="../code/chainmessages/oddities.py.html#L64-L77" rel="noopener"><code>oddities.py · burn_address()</code></a> and <a class="code" href="../code/chainmessages/txdata.py.html#L120-L127" rel="noopener"><code>txdata.py · p2pkh_payload()</code></a>. They recover bytes;
+they cannot tell whether the writer was an exchange customer, a critic or a prankster.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://www.mtgox.com/img/pdf/20140320-btc-announce.pdf">Mt. Gox’s 20 March 2014 statement (PDF)</a> — the exchange’s own account of the 850,000 BTC estimated missing and the approximately 200,000 BTC it subsequently located.</li>
+<li><a href="https://bitcoingraffiti.net/">Bitcoin Graffiti</a> — the catalogue that identifies these four records as messages. The block links above go to the chain itself.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from turning points</h2><div class="cards"><a class="card reveal" href="../stories/value-overflow.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 01</span></span><h3>The block that was erased</h3><p>On 15 August 2010 someone created 184 billion bitcoins out of nothing. Five hours later, Bitcoin rewrote its own history.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/duplicate-coinbases.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 02</span></span><h3>The 100 bitcoins that vanished</h3><p>In November 2010 two pairs of blocks contained the exact same transaction. 100 BTC disappeared, and Bitcoin&#x27;s code still carries a special exception for them.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/counterparty-burn.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 03</span></span><h3>2,130 bitcoins thrown into a hole</h3><p>In January 2014 thousands of people sent bitcoin to an address built so that nobody could spend from it. They did it on purpose, and it worked.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The OP_RETURN wars · Bitcoin Footnotes</title>
+<meta name="description" content="40 bytes, then 80, then 100,000. A decade-long fight over a relay setting decides what Bitcoin&#x27;s blockchain is for.">
+<meta property="og:title" content="The OP_RETURN wars">
+<meta property="og:description" content="40 bytes, then 80, then 100,000. A decade-long fight over a relay setting decides what Bitcoin&#x27;s blockchain is for.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Turning points · Case file 15</p><h1>The OP_RETURN wars</h1><p class="lead">40 bytes, then 80, then 100,000. A decade-long fight over a relay setting decides what Bitcoin&#x27;s blockchain is for.</p><div class="story-meta"><span>Field notes</span><span>5 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start"><!-- title: The OP_RETURN wars -->
+<!-- summary: 40 bytes, then 80, then 100,000. A decade-long fight over a relay setting decides what Bitcoin's blockchain is for. -->
+<!-- order: 15 -->
+<h1>The OP_RETURN wars</h1>
+<p class="lead">For years, a typical Bitcoin Core node would relay an OP_RETURN message only if
+it fit in roughly 80 bytes. In October 2025, Core changed its default, and the community split over it.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<p>Every story on this site is about people putting things into a blockchain that was built for
+payments: headlines, prayers, pictures, a white paper. For a long time they had to work around
+the relay policy, hiding data in fake addresses and fake keys. Those fake outputs will almost
+certainly never be spent, but no node can know that, so every node has to keep them in its
+unspent-transaction-output set.</p>
+
+<h2>A sanctioned place for data</h2>
+<p>In 2014 Bitcoin Core 0.9 offered a compromise: an output type that starts with
+<code>OP_RETURN</code>, which marks it as unspendable, followed by up to 40 bytes of data. Nodes
+could forget such outputs immediately. It was a small, controlled outlet, and it made a
+statement: data is tolerated, but only a little. In 2015 Bitcoin Core 0.11 raised the limit to 80
+bytes for a single data push. Core 0.12 expressed the default as 83 bytes including script
+overhead.</p>
+
+<p>Projects built on it anyway. Counterparty (see <a href="counterparty-burn.html">the burn
+story</a>), Omni, which carried the first Tether tokens, timestamping services such as
+OpenTimestamps, and, from the 2024 halving onwards, Runes tokens. In block 900,000, mined on
+6 June 2025, 638 of 1,562 transactions carried an OP_RETURN output, 610 of them Runes messages.</p>
+
+<h2>Lifting the lid</h2>
+<p>Meanwhile, <a href="ordinals-wizard.html">Ordinals</a> showed that the 80-byte limit no longer
+stopped anyone: files simply went into the witness instead, and miners could bypass the relay
+rules entirely. In Bitcoin Core 30.0, released on 10 October 2025, the developers raised the
+default to 100,000 bytes across all OP_RETURN output scripts in a transaction and permitted more
+than one such output. The transaction size limit is reached first. Their
+argument: if data is going into the chain anyway, it is better in outputs that nodes can forget
+than in tricks that clog the system.</p>
+
+<figure class="story-diagram">
+  <figcaption><b>Three eras of default relay policy.</b> These are not consensus limits. The early figures are payload sizes; Core 30.0 counts script bytes.</figcaption>
+  <ol class="story-steps">
+    <li><b>2014 · 40 data bytes</b><span>Core 0.9 relays one data output with one push.</span></li>
+    <li><b>2015 · 80 data bytes</b><span>Core 0.11 doubles the default payload allowance.</span></li>
+    <li><b>2025 · 100,000 script bytes</b><span>Core 30.0 counts the aggregate; the transaction size limit takes effect first.</span></li>
+  </ol>
+</figure>
+
+<p>Many users saw it as surrender. Bitcoin Knots, an alternative node software that kept strict
+filters, quickly gained nodes. Developers who had worked together for a
+decade argued in public. The question is the same one Satoshi Dice raised in 2012: is Bitcoin
+money, or a place to write things down forever? This time it was not settled. Both kinds of
+nodes run side by side, and the chain keeps recording whatever the miners include.</p>
+
+<h2>From one sentence to thousands of copies</h2>
+<p>Not every modern OP_RETURN is a note to a future reader. A Bitquery census reports 13,902
+copies of an “over capacity” complaint in 2016, 5,530 wallet-recovery advertisements in 2020,
+3,006 brand-awareness messages for a plant brand in 2025, and 7,289 repeats of a “Pizza Block”
+marker in block 897,813 that same year. It also counted a five-day campaign in March 2026:
+13,062 transactions across 579 blocks and about 0.1014 BTC in fees. The campaign targeted a
+developer; we do not repeat its message. These are figures from an independent census, not
+counts this project has independently reproduced.</p>
+<p>The contrast is the story: the same field can carry a hash, a token message, an advertisement,
+a joke or a campaign of abuse. A larger standard relay limit changes what ordinary nodes forward;
+it does not make the data private, useful or endorsed.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: counting OP_RETURN in a block</h2>
+<p>An OP_RETURN output script is the opcode <code>0x6a</code> followed by data pushes:</p>
+<pre class="card"><code>6a 14 &lt;20 bytes&gt;       OP_RETURN push(20)      a short message or hash
+6a 5d …                OP_RETURN OP_13 …       a Runes message</code></pre>
+<p>Any script that starts with <code>OP_RETURN</code> fails immediately when executed, so the
+output is provably unspendable and does not need to be kept in the set of unspent coins. The size
+limit was never a consensus rule, only a <em>relay policy</em>: nodes refused to forward larger
+ones, but a block that contained them was still valid.</p>
+<p>For the census, the site downloads block 900,000 as raw bytes and splits it into transactions,
+including the SegWit witness data: <a class="code" href="../code/chainmessages/oddities.py.html#L165-L191" rel="noopener"><code>oddities.py · block_transactions()</code></a>. It then reads every
+output script (<a class="code" href="../code/chainmessages/txdata.py.html#L61-L79" rel="noopener"><code>txdata.py · output_scripts()</code></a>) and classifies OP_RETURN data by its prefix:
+<code>OP_13</code> for Runes, <code>omni</code> for Omni, <code>DOCPROOF</code> for Proof of
+Existence, exactly 32 bytes for a hash commitment: <a class="code" href="../code/chainmessages/oddities.py.html#L194-L206" rel="noopener"><code>oddities.py · op_return_protocol()</code></a>,
+<a class="code" href="../code/chainmessages/oddities.py.html#L209-L218" rel="noopener"><code>oddities.py · op_return_census()</code></a>. The parser's transaction count matches the 1,562 reported by
+mempool.space for this block, a good check that every byte was accounted for.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://developer.bitcoin.org/devguide/transactions.html#null-data">Bitcoin Developer Guide: Null Data</a> — the early relay rules and the distinction between payload and script size.</li>
+<li><a href="https://bitcoincore.org/en/releases/30.0/#policy">Bitcoin Core 30.0 release notes</a> — the new default, aggregation across outputs and the surrounding size constraint.</li>
+<li><a href="https://mempool.space/block/900000">Block 900,000</a> — the input to this site’s OP_RETURN census.</li>
+<li><a href="https://bitquery.io/investigations/embeddings-in-bitcoin">Bitquery’s on-chain census</a> — the separately reported campaign counts, including the pizza marker in <a href="https://mempool.space/block/897813">block 897,813</a>.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from turning points</h2><div class="cards"><a class="card reveal" href="../stories/value-overflow.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 01</span></span><h3>The block that was erased</h3><p>On 15 August 2010 someone created 184 billion bitcoins out of nothing. Five hours later, Bitcoin rewrote its own history.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/duplicate-coinbases.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 02</span></span><h3>The 100 bitcoins that vanished</h3><p>In November 2010 two pairs of blocks contained the exact same transaction. 100 BTC disappeared, and Bitcoin&#x27;s code still carries a special exception for them.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/mt-gox-messages.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 03</span></span><h3>Mt. Gox went silent. Bitcoin answered.</h3><p>In four February 2014 blocks, the chain filled with farewells, anger, a deliberately dead address and a tiny ASCII seal.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firsts, pizzas and half a million coins · Bitcoin Footnotes</title>
+<meta name="description" content="The first payment, the first famous purchase, a record-breaking transfer and the early miner whose identity may never be known.">
+<meta property="og:title" content="Firsts, pizzas and half a million coins">
+<meta property="og:description" content="The first payment, the first famous purchase, a record-breaking transfer and the early miner whose identity may never be known.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Puzzles &amp; mysteries · Case file 23</p><h1>Firsts, pizzas and half a million coins</h1><p class="lead">The first payment, the first famous purchase, a record-breaking transfer and the early miner whose identity may never be known.</p><div class="story-meta"><span>Field notes</span><span>3 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start"><!-- title: Firsts, pizzas and half a million coins -->
+<!-- summary: The first payment, the first famous purchase, a record-breaking transfer and the early miner whose identity may never be known. -->
+<!-- order: 23 -->
+<h1>Firsts, pizzas and half a million coins</h1>
+<p class="lead">Bitcoin's early history is often told as if it were a clean sequence of milestones.
+The chain is stranger: a ten-coin test, two pizzas, a transfer the size of a national budget,
+and a miner whose pattern became a legend.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<h2>Ten coins to Hal</h2>
+<p>On 12 January 2009, block 170 recorded a ten-bitcoin payment from Satoshi Nakamoto to Hal
+Finney. It was the first widely recognized transfer between two people on the network. The
+transaction itself is small; its meaning is enormous. A line of code had crossed the boundary
+from theory to a payment someone else could receive.</p>
+
+<h2>Two pizzas, 10,000 BTC</h2>
+<p>On 22 May 2010, block 57,043 confirmed the transaction associated with Laszlo Hanyecz's
+10,000-bitcoin offer for two pizzas. The transaction is still legible as a payment: one output,
+10,000 BTC. The famous story was assembled from both sides of the event—an online offer and a
+later report—not from a note embedded in the transaction.</p>
+
+<h2>550,000 BTC in one transfer</h2>
+<p>In November 2011, a single transaction moved 550,000 BTC between addresses with no fee.
+The number looked like a fortune leaving one wallet for another, but the chain does not name
+either owner or tell us whether it was a transfer between the same person's accounts. The
+transaction is a ledger fact; the human story remains outside it.</p>
+
+<h2>Who mined the first coins?</h2>
+<p>Researcher Sergio Demian Lerner noticed a repeated pattern in the extra-nonce fields of
+early blocks and estimated that one mining setup may have produced roughly 1.1 million BTC.
+The “Patoshi” pattern is circumstantial: it groups blocks by mining behavior, not by a signed
+identity. It does not prove that Satoshi owned every coin assigned to the pattern.</p>
+
+<p>Other firsts leave marks too. Block 148,744 carried the first visible Namecoin merged-mining
+marker. In 2013, Proof of Existence began anchoring document fingerprints to Bitcoin, so a later
+reader could test whether a file matched a hash without publishing the file itself. Its earliest
+known address-encoded record is in <a href="https://mempool.space/block/238958">block 238,958</a>.
+Together, they show Bitcoin becoming more than a payment log—without settling what it should be
+used for.</p>
+
+<p>Explore the records: <a href="https://mempool.space/block/170">block 170</a>,
+<a href="https://mempool.space/block/57043">57,043</a>,
+<a href="https://mempool.space/block/153509">153,509</a> and
+<a href="https://mempool.space/block/148744">148,744</a>. The pizza transaction is
+<a href="https://mempool.space/tx/a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d">a1075db5…</a>;
+the 550,000 BTC transfer is
+<a href="https://mempool.space/tx/29a3efd3ef04f9153d47a990bd7b048a4b2d213daaa5fb8ed670fb85f13bdbcf">29a3efd3…</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: a transaction is not an attribution</h2>
+<p>A block contains ordered transactions. Each transaction lists inputs that spend earlier
+outputs and new outputs with values and locking scripts. Those facts let us verify the ten BTC,
+10,000 BTC and 550,000 BTC figures directly. They do not reveal a person's name unless other
+evidence connects the addresses to one.</p>
+<p>The site's raw transaction parser returns each output's value and script:
+<a class="code" href="../code/chainmessages/txdata.py.html#L61-L79" rel="noopener"><code>txdata.py · output_scripts()</code></a>. For the pizza transaction, the direct transaction link
+above is the primary chain evidence. For the Patoshi estimate, see Lerner's
+<a href="https://bitslog.com/2019/04/16/the-return-of-the-deniers-and-the-revenge-of-patoshi/">research</a>
+and its caveats: the pattern is a hypothesis about a miner, not cryptographic proof of a person.
+Proof of Existence makes the same distinction in another way: a timestamped hash can show
+that a matching document existed by a certain time, but the hash does not reveal the document
+or prove who wrote it. The chain can make a claim hard to erase; it cannot make the claim true.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://bitcointalk.org/index.php?topic=155054.0">Hal Finney, “Bitcoin and me”</a> — his recollection of the first test payment.</li>
+<li><a href="https://bitcointalk.org/index.php?topic=137.0">Laszlo Hanyecz, “Pizza for bitcoins?”</a> — the original offer and his confirmation that the exchange happened.</li>
+<li><a href="https://bitslog.com/2019/04/16/the-return-of-the-deniers-and-the-revenge-of-patoshi/">Sergio Demian Lerner’s Patoshi analysis</a> — the basis for the early-miner estimate, not proof of anyone’s identity.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from puzzles &amp; mysteries</h2><div class="cards"><a class="card reveal" href="../stories/puzzles-and-bounties.html"><span class="card-top"><span class="card-tag">Puzzles &amp; mysteries</span><span class="card-index">FILE 01</span></span><h3>The puzzles that left clues on-chain</h3><p>A 256-address challenge, a cipher that points to a prize, and wallets offered as bounties: the blockchain became a public noticeboard for mysteries with money attached.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/puzzle-transaction.html"><span class="card-top"><span class="card-tag">Puzzles &amp; mysteries</span><span class="card-index">FILE 02</span></span><h3>256 locks, waiting to be picked</h3><p>In January 2015 an anonymous person locked bitcoin behind 256 keys, each one twice as hard to find as the last. Ten years later, most are still waiting.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/satoshi-dice.html"><span class="card-top"><span class="card-tag">Puzzles &amp; mysteries</span><span class="card-index">FILE 03</span></span><h3>The dice game that filled the blockchain</h3><p>In 2012 a betting game with no login and no app became the biggest thing on Bitcoin, generating more than half of all transactions. Its addresses are still there.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

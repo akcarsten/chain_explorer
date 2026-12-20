@@ -9,6 +9,7 @@ via the AtomSea & EMBII tool.'
 import os
 import re
 from typing import Union
+
 from chainexplorer import explorer as exp
 from chainexplorer import util
 
@@ -72,7 +73,7 @@ def __extract_data(out_scripts: str, header_index: int, footer_index: int) -> by
     return exp.decode_hex_message(image)[0]
 
 
-def __get_out_scripts(tx_hash: Union[list, str], max_value: float = float('inf')) -> str:
+def __get_out_scripts(tx_hash: Union[list, str], max_value: float = float('inf')) -> str:  # noqa: FA100
     """Function to collect all out scripts and concatenate them as a string.
 
     Args:

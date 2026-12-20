@@ -55,6 +55,7 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 .ruff_cache/
+.wrangler/
 
 # Translations
 *.mo
@@ -130,6 +131,8 @@ dmypy.json
 *.bmp
 *.ai
 !/chainmessages/story-media/*
+!/chainmessages/published/files/*
+!/chainmessages/published/story-media/*
 
 # Large pipeline input; regenerate with `python -m chainmessages.coinbase`
 /coinbase_input_scripts.csv

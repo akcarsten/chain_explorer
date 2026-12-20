@@ -1,8 +1,9 @@
-import pytest
-import os
 import hashlib
-from chainexplorer import apertus
+import os
 
+import pytest
+
+from chainexplorer import apertus
 
 tx_tests = [
     ('78f0e6de0ce007f4dd4a09085e649d7e354f70bc7da06d697b167f353f115b8e',

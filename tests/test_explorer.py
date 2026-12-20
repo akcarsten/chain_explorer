@@ -1,6 +1,8 @@
-import pytest
-from unittest.mock import patch
 import hashlib
+from unittest.mock import patch
+
+import pytest
+
 import chainexplorer.explorer as exp
 
 

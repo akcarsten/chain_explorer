@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The library disguised as addresses · Bitcoin Footnotes</title>
+<meta name="description" content="Sonnet, scripture, science and a personal dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed.">
+<meta property="og:title" content="The library disguised as addresses">
+<meta property="og:description" content="Sonnet, scripture, science and a personal dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Images &amp; hidden files · Case file 18</p><h1>The library disguised as addresses</h1><p class="lead">Sonnet, scripture, science and a personal dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed.</p><div class="story-meta"><span>Field notes</span><span>3 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start"><!-- title: The library disguised as addresses -->
+<!-- summary: Sonnet, scripture, science and a personal dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed. -->
+<!-- order: 18 -->
+<h1>The library disguised as addresses</h1>
+<p class="lead">In late 2011, a strange collection began appearing in Bitcoin: not payments to
+people, but whole works of literature hidden in the very strings that were supposed to identify
+them.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<p>Block 154,965 contains a version of the Emerald Tablet. Block 155,256 carries Shakespeare's
+Sonnet 18. Five days later, block 155,468 begins a copy of the Declaration of Independence.
+Their words were broken into short fragments and disguised as Base58 address text: the same
+alphabet Bitcoin uses for ordinary addresses.</p>
+
+<p>More pages followed. Alice in Wonderland, parts of Newton's <em>Principia</em>, a tribute to
+Euler, a biography of Archimedes, and a wedding dedication all passed through the same narrow
+door. The format made the message visible if you knew to look, but otherwise the outputs looked
+like a messy scattering of payments. Each fragment cost a transaction fee, and the network
+never asked whether anyone could spend the coins.</p>
+<p>One dedication appears in <a href="https://mempool.space/block/154630">block 154,630</a>.
+Bitcoin Graffiti identifies it as a wedding note. The public block shows the encoded text; that
+catalogue label is historical attribution, not proof of who wrote it or who the dedication names.</p>
+
+<figure class="story-diagram">
+  <figcaption><b>How a book hid in payment addresses.</b> The outputs look ordinary until their text is reassembled.</figcaption>
+  <ol class="story-steps">
+    <li><b>Choose a passage</b><span>Works such as Shakespeare's Sonnet 18 become the source text.</span></li>
+    <li><b>Encode fragments</b><span>Each readable-looking Base58 string carries a short piece.</span></li>
+    <li><b>Reassemble the record</b><span>Catalogue and block references reveal the order and preserve a verifiable source.</span></li>
+  </ol>
+</figure>
+
+<p>The books did not all come from one uploader. They were separate acts, written months and
+years apart, in a chain that could not hold a library in any normal sense. Later came excerpts
+from the Mahabharata, reporting from Hong Kong's Umbrella Movement, and the text of Pope Francis's
+encyclical <em>Laudato Si'</em>. The chain preserved the fragments; it did not preserve the
+context that tells us why someone chose each work.</p>
+
+<p>Dates and examples in the
+<a href="https://bitcoingraffiti.net/">Bitcoin Graffiti archive</a> link to their blocks:
+<a href="https://mempool.space/block/154965">154,965</a>,
+<a href="https://mempool.space/block/155256">155,256</a> and
+<a href="https://mempool.space/block/155468">155,468</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: a payment address as a line of type</h2>
+<p>A legacy Bitcoin address is a Base58Check encoding of a version byte, a 20-byte payload and
+a checksum. The alphabet avoids characters easily confused by eye. A user can choose payload
+bytes that, when encoded, produce a readable-looking prefix. By repeating that across outputs,
+the visible address strings become a rough text channel.</p>
+<p>This differs from the later P2PKH file technique: there, arbitrary bytes occupy the 20-byte
+payload and are joined as raw data. Here, the readable material is arranged in the Base58
+representation itself, with digits and letters substituted to satisfy the encoding. The
+site's Base58 decoder is <a class="code" href="../code/chainmessages/oddities.py.html#L48-L52" rel="noopener"><code>oddities.py · base58_decode()</code></a>; the P2PKH payload parser is
+<a class="code" href="../code/chainmessages/txdata.py.html#L120-L127" rel="noopener"><code>txdata.py · p2pkh_payload()</code></a>.</p>
+<p>The block proves the outputs were recorded. It does not prove who composed them, whether
+every line is complete, or that a title attributed by an archive is the original source.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://bitcoingraffiti.net/">Bitcoin Graffiti</a> — the catalogue that identifies these texts; the linked blocks above are the chain records.</li>
+<li><a href="https://ledger.pitt.edu/ojs/index.php/ledger/article/view/101">Sward, Vecna and Stonedahl’s 2018 survey</a> — describes the use of pay-to-public-key-hash outputs as a data carrier.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from images &amp; hidden files</h2><div class="cards"><a class="card reveal" href="../stories/on-chain-images.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 01</span></span><h3>Files in a payment network</h3><p>Bitcoin has no place for files, so people disguised images, poems and sound as transactions. From an anonymous logo to an incomplete moon-landing soundtrack.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/whitepaper.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 02</span></span><h3>The white paper inside the chain</h3><p>In April 2013 someone hid the complete Bitcoin white paper in a single transaction, signed the tools &quot;Satoshi Nakamoto&quot; and sent a tip to the Genesis block.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/trump-47.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 03</span></span><h3>The portrait hidden in block 879,613</h3><p>A miner arranged thousands of payments so a block explorer would reveal a portrait of the incoming president. The picture is real, but where does it live?</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

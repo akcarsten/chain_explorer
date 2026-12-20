@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import hashlib
 import io
 import json
@@ -6,7 +8,7 @@ import zlib
 from PIL import Image
 
 from chainmessages import coinbase, gallery
-from chainmessages.artifacts import carve_apertus, carve_signatures
+from chainmessages.artifacts import carve_apertus, carve_signatures, image_info
 from chainmessages.extract import (
     block_texts,
     is_message,
@@ -29,7 +31,7 @@ def test_genesis_headline_without_push_length_prefix():
 
 
 def test_bip34_height_push_is_skipped():
-    script = "03" + "e81c07" + "Hello from the chain".encode().hex()
+    script = "03" + "e81c07" + b"Hello from the chain".hex()
     assert block_texts(script, 466152) == ["Hello from the chain"]
 
 
@@ -103,6 +105,10 @@ def test_carve_apertus_header_and_signature():
     payload = b"\x00\x01" + f"dot.png<{len(png)}/".encode() + png + b"tail"
     assert carve_apertus(payload) == [("dot.png", png)]
     assert carve_signatures(b"xx" + png + b"yy") == [png]
+
+
+def test_image_info_rejects_malformed_image():
+    assert image_info(b"\x89PNG\r\n\x1a\ninvalid") is None
 
 
 def test_only_allowlisted_images_are_published(tmp_path, monkeypatch):
@@ -217,7 +223,103 @@ def test_navigation_has_no_data_dashboard():
         markup = page("Test", "", depth=depth)
         assert "dashboard.html" not in markup
         assert ">Data</a>" not in markup
-        assert f'href="{"../" * depth}archive.html"' in markup
+        assert "archive.html" not in markup
+        assert f'href="{"../" * depth}impressum.html"' in markup
+        assert f'href="{"../" * depth}privacy.html"' in markup
+        assert "Bitcoin Footnotes" in markup
+        assert "attributions and interpretations are editorial" in markup
+
+
+def test_preview_build_omits_public_message_archive(tmp_path, monkeypatch):
+    from chainmessages import build_site
+
+    data = tmp_path / "input"
+    data.mkdir()
+    (data / "messages.json").write_text(json.dumps([{
+        "text": "New Horizons is at Pluto", "first_block": 1, "last_block": 1,
+        "count": 1, "year": 2015,
+    }]), encoding="utf-8")
+    (data / "stats.json").write_text(json.dumps({"total_blocks": 1}), encoding="utf-8")
+    monkeypatch.setattr(build_site, "DATA_DIR", data)
+    monkeypatch.setattr(build_site, "SITE_DIR", tmp_path / "site")
+    monkeypatch.setattr(build_site, "HIDDEN_FILE", tmp_path / "missing-hidden.txt")
+    monkeypatch.setattr(build_site, "signals_chart", lambda stats: "")
+    monkeypatch.setattr(gallery, "publish_images", lambda site: [])
+    monkeypatch.setattr(gallery, "load_artifacts", list)
+    monkeypatch.setattr(gallery, "tribute_html", lambda: "")
+    monkeypatch.setattr(gallery, "whitepaper_html", lambda: "")
+    build_site.SITE_DIR.mkdir()
+    (build_site.SITE_DIR / "stale").mkdir(parents=True)
+    (build_site.SITE_DIR / "archive.html").write_text("stale archive", encoding="utf-8")
+    (build_site.SITE_DIR / "data").mkdir()
+    (build_site.SITE_DIR / "data" / "messages.json").write_text("[]", encoding="utf-8")
+
+    build_site.build()
+
+    assert not (build_site.SITE_DIR / "archive.html").exists()
+    assert not (build_site.SITE_DIR / "data" / "messages.json").exists()
+    assert not list((build_site.SITE_DIR / "data").glob("*"))
+    assert not list(build_site.SITE_DIR.rglob("*.json"))
+    assert (build_site.SITE_DIR / "index.html").exists()
+
+
+def test_published_snapshot_contains_reviewed_stories():
+    from pathlib import Path
+
+    site = Path(__file__).resolve().parents[1] / "chainmessages" / "published"
+    assert "Bitcoin remembers more than money." in (
+        site / "index.html"
+    ).read_text(encoding="utf-8")
+    homepage = (site / "index.html").read_text(encoding="utf-8")
+    assert len(list((site / "stories").glob("*.html"))) == 24
+    haobtc = (site / "stories" / "haobtc-guestbook.html").read_text(
+        encoding="utf-8"
+    )
+    address_library = (
+        site / "stories" / "address-library.html"
+    ).read_text(encoding="utf-8")
+    eligius = (site / "stories" / "eligius-prayers.html").read_text(
+        encoding="utf-8"
+    )
+    timeline = (site / "timeline.html").read_text(encoding="utf-8")
+    privacy = (site / "privacy.html").read_text(encoding="utf-8")
+    assert "Sun Chun Yu: Zhuang Yuan, will you marry me?" in haobtc
+    assert "Zhuang Yuan: YES!" in haobtc
+    assert "Block 416,236" in haobtc and "Block 416,253" in haobtc
+    assert "Satoshi, I hate you" in haobtc
+    assert "154,630" in address_library
+    assert "Stack is innocent" in eligius
+    assert "Luke-Jr" in eligius
+    assert "Seventeen blocks to a yes" in timeline
+    assert "Personal data is not automatically excluded" in privacy
+    assert "gallery home-gallery" in homepage
+    assert "Message archive not included in this preview" not in haobtc
+    assert "Message archive not included in this preview" not in eligius
+    for image_prefix in (
+        "01c6f3c03daec4d7",
+        "84b7f977b331943f",
+        "d578b92492244050",
+        "0dc56b4406e111d4",
+    ):
+        assert image_prefix in homepage
+    assert not (site / "archive.html").exists()
+    assert not list(site.rglob("*.json"))
+    for path in site.rglob("*.html"):
+        markup = path.read_text(encoding="utf-8")
+        assert "archive.html" not in markup
+
+
+def test_story_sources_are_not_embedded():
+    from pathlib import Path
+
+    stories_dir = Path(__file__).resolve().parents[1] / "chainmessages" / "stories"
+    trump_story = (stories_dir / "trump-47.html").read_text(encoding="utf-8")
+    wizard_story = (stories_dir / "ordinals-wizard.html").read_text(encoding="utf-8")
+
+    assert "<iframe" not in trump_story
+    assert "https://x.com/MARA/status/1880258376300654777" in trump_story
+    assert 'src="https://taprootwizards.com/' not in wizard_story
+    assert "https://taprootwizards.com/collection" in wizard_story
 
 
 def test_pluto_replay_uses_block_order_and_embeds_safe_message_data():

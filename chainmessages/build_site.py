@@ -1,4 +1,4 @@
-"""Build the static "Messages in the Chain" site from the extracted data.
+"""Build the static "Bitcoin Footnotes" site from the extracted data.
 
 Usage: python -m chainmessages.build_site
 Output: chainmessages/site/ (open index.html or serve with
@@ -25,8 +25,13 @@ STORY_MEDIA_DIR = ROOT / "story-media"
 SITE_DIR = ROOT / "site"
 HIDDEN_FILE = ROOT / "hidden.txt"
 
-SITE_NAME = "Messages in the Chain"
+SITE_NAME = "Bitcoin Footnotes"
 EXPLORER_BLOCK_URL = "https://mempool.space/block/{}"
+LEGAL_NAME = "Carsten Klein"
+LEGAL_CARE_OF = "POSTFLEX PFX-622-815"
+LEGAL_STREET = "Emsdettener Straße 10"
+LEGAL_POSTAL_ADDRESS = "48268 Greven"
+LEGAL_EMAIL = "contact@bitcoinfootnotes.com"
 # Deep-dive code links. By default the referenced source files are published
 # with the site under code/, so the links always match the built code. Set e.g.
 # CHAINMESSAGES_CODE_URL=https://github.com/akcarsten/chain_explorer/blob/master/{}
@@ -119,7 +124,7 @@ TIMELINE = [
     ("2015-06-15", "15 Jun 2015", "The Pluto countdown begins", "F2Pool records New Horizons' remaining distance in its blocks.", "countdowns"),
     ("2015-07-14", "14 Jul 2015", "New Horizons is at Pluto", "The miners' arrival marker follows the spacecraft's closest approach.", "countdowns"),
     ("2016-06", "Jun 2016", "A guest book in the blocks", "HaoBTC's coinbases fill with messages from strangers.", "haobtc-guestbook"),
-    ("2016-06-14", "14 Jun 2016", "A proposal gets an answer", "Seventeen blocks after a marriage proposal, a coinbase says YES.", "haobtc-guestbook"),
+    ("2016-06-14", "14 Jun 2016", "Seventeen blocks to a yes", "A HaoBTC coinbase carries a proposal; the reply arrives 17 blocks later.", "haobtc-guestbook"),
     ("2017", "2017", "The New York Agreement", "NYA tags record a scaling compromise whose block-size increase never happens.", "scaling-war"),
     ("2018", "2018", "An inventory of the hidden files", "Researchers report more than 1,600 files in the chain.", "what-is-in-there"),
     ("2019", "2019 onward", "Riddles with prizes", "Public puzzles connect off-chain clues to funded wallets.", "puzzles-and-bounties"),
@@ -296,6 +301,7 @@ figcaption{color:var(--muted);font-size:.9rem;margin-top:8px}svg{width:100%;heig
 footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
 footer.site div{max-width:1180px;margin:auto;padding:24px 28px}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.home-gallery{align-items:start}
 .gallery figure{margin:0}figure.tile img{width:100%;height:auto;max-height:320px;object-fit:contain;
 background:#fff;border-radius:6px}
 .story-plate,.story-diagram{margin:1.8rem 0;padding:clamp(12px,3vw,24px)}
@@ -544,62 +550,6 @@ if (m) {
 }
 """
 
-ARCHIVE_JS = r"""
-const PAGE = 100;
-let all = [], view = [], shown = 0;
-const $ = (id) => document.getElementById(id);
-function cell(tr, text, cls) {
-  const td = document.createElement('td');
-  if (cls) td.className = cls;
-  td.textContent = text;
-  tr.appendChild(td);
-  return td;
-}
-function render(reset) {
-  const tbody = $('rows');
-  if (reset) { tbody.replaceChildren(); shown = 0; }
-  for (const m of view.slice(shown, shown + PAGE)) {
-    const tr = document.createElement('tr');
-    const td = document.createElement('td');
-    const a = document.createElement('a');
-    a.href = 'https://mempool.space/block/' + m.first_block;
-    a.rel = 'noopener nofollow';
-    a.textContent = m.first_block.toLocaleString('en');
-    td.appendChild(a);
-    tr.appendChild(td);
-    cell(tr, m.year);
-    cell(tr, m.text, 'text');
-    cell(tr, m.count > 1 ? m.count + '×' : '');
-    cell(tr, m.pool || '');
-    tbody.appendChild(tr);
-  }
-  shown = Math.min(shown + PAGE, view.length);
-  $('count').textContent = view.length.toLocaleString('en') + ' messages';
-  $('more').hidden = shown >= view.length;
-}
-function apply() {
-  const q = $('q').value.trim().toLowerCase();
-  const year = $('year').value;
-  const sort = $('sort').value;
-  view = all.filter(m => (!q || m.text.toLowerCase().includes(q) || (m.pool || '').toLowerCase().includes(q))
-    && (!year || String(m.year) === year));
-  if (sort === 'count') view.sort((a, b) => b.count - a.count || a.first_block - b.first_block);
-  else view.sort((a, b) => a.first_block - b.first_block);
-  render(true);
-}
-fetch('data/messages.json').then(r => r.json()).then(data => {
-  all = data;
-  const years = [...new Set(all.map(m => m.year))].sort();
-  for (const y of years) { const o = document.createElement('option'); o.value = o.textContent = y; $('year').appendChild(o); }
-  const params = new URLSearchParams(location.search);
-  if (params.get('q')) $('q').value = params.get('q');
-  apply();
-});
-for (const id of ['q', 'year', 'sort']) $(id).addEventListener('input', apply);
-$('more').addEventListener('click', () => render(false));
-"""
-
-
 def page(title: str, body: str, depth: int = 0, description: str = "") -> str:
     prefix = "../" * depth
     desc = description or (
@@ -616,13 +566,16 @@ def page(title: str, body: str, depth: int = 0, description: str = "") -> str:
 <link rel="stylesheet" href="{prefix}style.css"></head><body>
 <header><nav><a class="brand" href="{prefix}index.html">⛓ {SITE_NAME}</a>
 <a href="{prefix}explore.html">Explore</a><a href="{prefix}timeline.html">Timeline</a>
-<a href="{prefix}archive.html">Archive</a><a href="{prefix}gallery.html">Artifacts</a>
+<a href="{prefix}gallery.html">Artifacts</a>
 <button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
 <main>{body}</main>
 <footer class="site"><div>Data decoded from public Bitcoin transactions.
 Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
 <span class="footer-links"><a href="{prefix}about.html">About &amp; methods</a> ·
-<a href="{prefix}explore.html">Explore the archive</a></span></div></footer>
+<a href="{prefix}explore.html">Explore the stories</a> ·
+<a href="{prefix}impressum.html">Legal notice</a> ·
+<a href="{prefix}privacy.html">Privacy</a></span></div></footer>
 <script>{SITE_JS}</script>
 </body></html>"""
 
@@ -888,19 +841,17 @@ def build() -> None:
         for path in SITE_DIR.rglob("*"):
             if path.is_file():
                 path.unlink()
-    (SITE_DIR / "data").mkdir(parents=True, exist_ok=True)
     (SITE_DIR / "stories").mkdir(exist_ok=True)
     copytree(STORY_MEDIA_DIR, SITE_DIR / "story-media", dirs_exist_ok=True)
     (SITE_DIR / "style.css").write_text(CSS.strip(), encoding="utf-8")
-    public = [
-        {k: m[k] for k in ("text", "first_block", "count", "year", "pool")} for m in messages
-    ]
-    (SITE_DIR / "data" / "messages.json").write_text(
-        json.dumps(public, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
-    )
 
     images = gallery.publish_images(SITE_DIR)
     images_by_prefix = {img["sha256"][:10]: img for img in images}
+    home_visuals = "".join(
+        gallery.image_figure(images_by_prefix[prefix])
+        for prefix in ("01c6f3c03d", "84b7f977b3", "d578b92492", "0dc56b4406")
+        if prefix in images_by_prefix
+    )
     dice = gallery.dice_rows(DATA_DIR)
     charts = {
         "signals_chart": signals_chart(stats),
@@ -953,16 +904,17 @@ def build() -> None:
     def mosaic_tiles() -> str:
         return "".join("<i></i>" for _ in range(96))
 
-    # Home: guide readers into the archive instead of presenting every story at once.
+    # Home: guide readers through curated stories instead of presenting every story at once.
     featured = [m for m in (by_substring(s) for s in FEATURED) if m]
     hero_story = stories_by_slug.get("trump-47", stories[0])
     hero = f"""
 <section class="hero">
   <div class="hero-copy">
     <p class="eyebrow">A field guide to the Bitcoin timechain</p>
-    <h1>Bitcoin remembers more than money.</h1>
-    <p class="lead">A newspaper headline. A portrait hidden in a block. Messages, images and
-    puzzles left behind by people the chain may never identify.</p>
+    <h1>Bitcoin Footnotes</h1>
+    <p class="lead">Bitcoin remembers more than money.</p>
+    <p>A newspaper headline. A portrait hidden in a block. Messages, images and puzzles left
+    behind by people the chain may never identify.</p>
     <div class="hero-actions">
       <a class="button" href="explore.html">Explore the stories <span aria-hidden="true">&nbsp;→</span></a>
       <a class="button secondary" href="stories/{esc(hero_story['slug'])}.html">Start with the portrait</a>
@@ -1017,6 +969,12 @@ def build() -> None:
 <h2>One block. Thousands of transactions.</h2></div></div>
 {feature}
 
+<div class="section-head"><div><p class="eyebrow">Artifacts pulled from the chain</p>
+<h2>See what people left behind.</h2></div><a href="gallery.html">Browse all images →</a></div>
+<p class="muted">A logo, an anonymous heart, a photograph from space and an engineer beside the
+code that sent astronauts to the Moon—each exhibit links back to its block.</p>
+<div class="gallery home-gallery">{home_visuals}</div>
+
 <div class="section-head"><div><p class="eyebrow">Curated investigations</p>
 <h2>Follow the evidence.</h2></div><a href="explore.html">Browse all stories →</a></div>
 <div class="cards">{picks}</div>
@@ -1026,13 +984,12 @@ def build() -> None:
 <p class="muted">Scroll across the milestones, or open the full timeline to read them in order.</p>
 <div class="timeline">{timeline_html}</div>
 
-<div class="section-head"><div><p class="eyebrow">Voices from the archive</p>
+<div class="section-head"><div><p class="eyebrow">Voices from the chain</p>
 <h2>Read the messages in their own words.</h2></div></div>
 <div class="quote-reel">{''.join(message_quote(m) for m in featured[:4])}</div>
-<p><a class="button secondary" href="archive.html">Search {len(messages):,} messages</a></p>
 """
     (SITE_DIR / "index.html").write_text(
-        page("Bitcoin remembers more than money", home,
+        page("Bitcoin Footnotes", home,
              description="A field guide to messages, images, files and mysteries left in Bitcoin."),
         encoding="utf-8",
     )
@@ -1056,7 +1013,7 @@ def build() -> None:
 <h1>Choose a trail.</h1>
 <p class="lead">Follow the people, artifacts and unanswered questions preserved in Bitcoin.
 Every story links to the evidence—and a technical deep dive for readers who want to decode it.</p>
-<p><a class="button secondary" href="archive.html">Search the message archive</a></p></div>
+</div>
 <div class="collection-grid">{collection_cards}</div>
 {''.join(explore_sections)}
 """
@@ -1078,24 +1035,6 @@ explorer from the story to inspect the chain record.</p>
         page("A timeline of Bitcoin artifacts", timeline_page),
         encoding="utf-8",
     )
-
-    # Archive
-    archive = f"""
-<h1>Message archive</h1>
-<p class="lead">Every human-readable message found in coinbase transactions, de-duplicated.
-Block numbers link to the block on mempool.space.</p>
-<p class="notice">Extracted automatically and not individually reviewed. Messages are
-written by anonymous miners; links and claims in them are not endorsed.</p>
-<div class="controls"><input id="q" type="search" placeholder="Search messages or pools…" aria-label="Search">
-<select id="year" aria-label="Year"><option value="">All years</option></select>
-<select id="sort" aria-label="Sort"><option value="block">Oldest first</option>
-<option value="count">Most repeated</option></select></div>
-<p class="muted" id="count"></p>
-<table><thead><tr><th>Block</th><th>Year</th><th>Message</th><th>Seen</th><th>Pool tag</th></tr></thead>
-<tbody id="rows"></tbody></table><p><button id="more" hidden>Show more</button></p>
-<script>{ARCHIVE_JS}</script>
-"""
-    (SITE_DIR / "archive.html").write_text(page("Message archive", archive), encoding="utf-8")
 
     # Files & images
     excluded = sum(1 for a in gallery.load_artifacts() if a.get("format")) - len(images)
@@ -1124,7 +1063,7 @@ including an ASCII portrait of Ben Bernanke, in 2011.</p>
     )
 
     # About
-    about = """
+    about = f"""
 <h1>About</h1>
 <p>This site decodes the free-form data in the coinbase input script of every Bitcoin block.
 The text is extracted by scanning the script bytes for readable UTF-8 runs, removing pool
@@ -1135,16 +1074,110 @@ tags in the text, not on payout addresses.</p>
 Apertus/AtomSea format). Decoded files go to a private review folder first; only reviewed
 images are published. Raw transactions come from the
 <a href="https://mempool.space/docs/api">mempool.space API</a>.</p>
-<p>If something here identifies you and you want it removed, open an issue on the project
-repository.</p>
+<p>If something published here identifies you and you have a concern, contact
+<code>{esc(LEGAL_EMAIL)}</code> privately. Include the page URL and explain your concern.
+We will review requests about copies on this site; we cannot alter the Bitcoin blockchain.</p>
 <p>Built with the open-source <a href="https://github.com/akcarsten/chain_explorer">Chain Explorer</a>
 Python package.</p>
 """
     (SITE_DIR / "about.html").write_text(page("About", about), encoding="utf-8")
 
+    # Legal and privacy information. Replace all bracketed values and complete
+    # the hosting details after the hosting provider has been selected.
+    impressum = f"""
+<h1>Legal notice (Impressum)</h1>
+<h2>Information under § 5 DDG</h2>
+<address>{esc(LEGAL_NAME)}<br>
+c/o {esc(LEGAL_CARE_OF)}<br>
+{esc(LEGAL_STREET)}<br>
+{esc(LEGAL_POSTAL_ADDRESS)}<br>
+Email: <code>{esc(LEGAL_EMAIL)}</code></address>
+<h2>Responsible for journalistic-editorial content</h2>
+<p>Responsible under § 18(2) MStV:</p>
+<address>{esc(LEGAL_NAME)}<br>
+c/o {esc(LEGAL_CARE_OF)}<br>
+{esc(LEGAL_STREET)}<br>
+{esc(LEGAL_POSTAL_ADDRESS)}</address>
+"""
+    (SITE_DIR / "impressum.html").write_text(
+        page("Legal notice (Impressum)", impressum), encoding="utf-8"
+    )
+
+    privacy = f"""
+<h1>Privacy notice</h1>
+<h2>Controller and contact</h2>
+<p>The controller responsible for this site is {esc(LEGAL_NAME)}, c/o
+{esc(LEGAL_CARE_OF)}, {esc(LEGAL_STREET)}, {esc(LEGAL_POSTAL_ADDRESS)}.
+For privacy questions or requests, email
+<code>{esc(LEGAL_EMAIL)}</code>.</p>
+<h2>Hosting and server logs</h2>
+<p>This static website is hosted and delivered through Cloudflare Pages, provided by
+Cloudflare, Inc. in the United States and the Cloudflare Group. When you request a page,
+Cloudflare processes technical connection data, which may include your IP address, requested
+URL, referrer, browser information and routing or security data, to deliver and protect the
+site. The lawful basis is our legitimate interest in reliable and secure operation (GDPR
+Article 6(1)(f)). We do not run analytics or receive or store visitor request logs ourselves.
+Cloudflare's retention depends on the service and purpose; it retains personal data according
+to its published <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Privacy
+Policy</a> and applicable legal obligations. Cloudflare may process data internationally,
+including in the United States, subject to its applicable data-protection safeguards. See
+Cloudflare's <a href="https://www.cloudflare.com/cloudflare-customer-dpa/" rel="noopener">Data
+Processing Addendum</a>.</p>
+<h2>Contacting us</h2>
+<p>If you email us, we process your email address and the information in your message to
+respond and handle your request. The lawful basis is our legitimate interest in responding
+to correspondence (GDPR Article 6(1)(f)); where a request concerns a legal obligation, we
+process it as necessary to meet that obligation (Article 6(1)(c)). Cloudflare Email Routing
+forwards messages to Gmail; Cloudflare states that Email Routing does not store or access
+email content. Gmail is provided in the EEA by Google Ireland Limited, Ireland. The providers
+may process data internationally under their applicable data-protection terms and safeguards.
+We delete ordinary correspondence within three months after the matter is resolved. We retain
+only records subject to statutory retention duties for the applicable period, or records
+needed for an unresolved matter or to establish, exercise or defend legal claims.</p>
+<h2>Messages and files from the Bitcoin blockchain</h2>
+<p>This site publishes selected text and files found in public Bitcoin transactions and
+publicly available historical sources, with historical context and analysis. The source material
+may include pseudonymous identifiers and messages that can be personal data. Public availability
+does not make it off-limits. Personal data is not automatically excluded: we weigh a record's
+historical value, identifiability and likely impact, and include names or exact references when
+they help explain a verifiable event. We distinguish words written in a transaction from verified
+real-world identity, avoid unsupported attribution, and do not build profiles or use this material
+for marketing or decisions about individuals. Our documentary purpose may support a legitimate
+interest under GDPR Article 6(1)(f) where publication is proportionate. If material would reveal
+sensitive information about an identifiable person, we consider the separate GDPR conditions and
+do not publish it without an applicable basis. We review the selection when it changes or when a
+credible privacy concern is raised.</p>
+<p>You may object to processing based on legitimate interests and may request access,
+rectification, erasure or restriction of processing. We assess each request under the GDPR
+and applicable exceptions. We can remove or restrict copies published on this site where
+required or appropriate; we cannot change the Bitcoin blockchain itself. You may also lodge
+a complaint with your competent data-protection supervisory authority.</p>
+<h2>Cookies, analytics and external links</h2>
+<p>This site, as currently built, does not use analytics or advertising services, and does not
+set cookies or use browser storage for tracking. External services are opened only when you
+follow a link; the destination then processes your request under its own privacy notice.
+Review this section before adding embeds, analytics, advertising or other third-party code.</p>
+<h2>Retention and your rights</h2>
+<p>We retain published material only while it continues to serve the documented historical
+purpose, and review it when the collection changes or a privacy concern is raised. We retain
+privacy correspondence only as long as needed to handle the request and meet applicable legal
+obligations. For requests concerning published material, contact us using the address above and
+include the relevant page URL. You may exercise the rights described above or contact your
+competent supervisory authority.</p>
+"""
+    (SITE_DIR / "privacy.html").write_text(
+        page("Privacy notice", privacy), encoding="utf-8"
+    )
+
     # Stories
     for s in stories:
         body = re.sub(r"\{\{quote:(.*?)\}\}", quote_tag, s["body"])
+        body = re.sub(
+            r'<a\b[^>]*href="\.\./archive\.html(?:\?[^"]*)?"[^>]*>.*?</a>',
+            '<span class="muted">Message archive not included in this preview.</span>',
+            body,
+            flags=re.DOTALL,
+        )
         body = story_images(body, images_by_prefix)
         for key, svg in charts.items():
             body = body.replace("{{" + key + "}}", f"<figure>{svg}</figure>")

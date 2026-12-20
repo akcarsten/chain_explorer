@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The dice game that filled the blockchain · Bitcoin Footnotes</title>
+<meta name="description" content="In 2012 a betting game with no login and no app became the biggest thing on Bitcoin, generating more than half of all transactions. Its addresses are still there.">
+<meta property="og:title" content="The dice game that filled the blockchain">
+<meta property="og:description" content="In 2012 a betting game with no login and no app became the biggest thing on Bitcoin, generating more than half of all transactions. Its addresses are still there.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Puzzles &amp; mysteries · Case file 06</p><h1>The dice game that filled the blockchain</h1><p class="lead">In 2012 a betting game with no login and no app became the biggest thing on Bitcoin, generating more than half of all transactions. Its addresses are still there.</p><div class="story-meta"><span>Field notes</span><span>5 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start">﻿<!-- title: The dice game that filled the blockchain -->
+<!-- summary: In 2012 a betting game with no login and no app became the biggest thing on Bitcoin, generating more than half of all transactions. Its addresses are still there. -->
+<!-- order: 6 -->
+<h1>The dice game that filled the blockchain</h1>
+<p class="lead">Satoshi Dice had no accounts, no login and no app. The blockchain was the game,
+and for a while the game was most of the blockchain.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<p>Scroll through the blocks of mid-2012 and a strange word keeps turning up in the addresses:
+<code>1dice…</code>, again and again, thousands of times per day. Each one is a vanity
+address, ground out by brute force until it began with those letters. Each one is a table in a
+casino that never had a building.</p>
+
+<p>Erik Voorhees launched Satoshi Dice on 24 April 2012. The rules fit on a postcard. The site
+published a list of these addresses, each with a target number and a payout. To place a bet, you
+sent bitcoin to one of them. Seconds later a second transaction came back: your winnings, or a
+token amount telling you that you had lost. One address paid 64,000 times the stake, at odds of
+roughly one in 65,000.</p>
+
+<h2>A casino you could audit</h2>
+<p>Online gambling had always had the same problem: you had to trust the house. Satoshi Dice
+turned it around. Each roll was calculated from a secret key and the hash of your own
+transaction. The secret was fixed before you bet and published afterwards, so anyone could
+recompute the roll and prove that the house had not cheated. The term <em>provably fair</em>
+comes from here, and almost every crypto casino still uses the idea.</p>
+
+<h2>More than half of Bitcoin</h2>
+<p>Because every bet was a transaction, and every answer another one, the game grew straight into
+the chain. Within weeks it caused more transactions than all other uses of Bitcoin combined. On 20
+July 2012, less than three months after launch, Voorhees reported that Satoshi Dice had generated
+more than half of all Bitcoin transactions ever made: over 1.37 million.</p>
+
+<p>The vanity addresses are still there, and so are their transaction counts:</p>
+
+<figure class="story-diagram"><figcaption><b>Most active addresses with the <code>1dice</code> prefix</b><br>Confirmed transactions per address, including payouts and later activity.</figcaption><ol class="story-bars"><li><span class="bar-label"><code>1dice8EMZm…</code><strong>3,195,828</strong></span><span class="bar-track" aria-hidden="true"><span style="width:100.00%"></span></span></li><li><span class="bar-label"><code>1dice97ECu…</code><strong>2,207,447</strong></span><span class="bar-track" aria-hidden="true"><span style="width:69.07%"></span></span></li><li><span class="bar-label"><code>1dice9wcMu…</code><strong>1,189,383</strong></span><span class="bar-track" aria-hidden="true"><span style="width:37.22%"></span></span></li><li><span class="bar-label"><code>1dice7fUkz…</code><strong>871,370</strong></span><span class="bar-track" aria-hidden="true"><span style="width:27.27%"></span></span></li><li><span class="bar-label"><code>1dice7W2Ai…</code><strong>789,785</strong></span><span class="bar-track" aria-hidden="true"><span style="width:24.71%"></span></span></li></ol></figure>
+
+<p>Across 121 addresses, the counts sum to <b>12,005,923</b>. A transaction can touch more than one of these addresses.</p><div class="story-table" role="region" aria-label="Satoshi Dice address statistics" tabindex="0"><table><thead><tr><th>Address</th><th>Transactions</th><th>BTC received</th></tr></thead><tbody><tr><td class="text"><a href="https://mempool.space/address/1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDp" rel="noopener nofollow">1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDp</a></td><td>3,195,828</td><td>1,020,334</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice97ECuByXAvqXpaYzSaQuPVvrtmz6" rel="noopener nofollow">1dice97ECuByXAvqXpaYzSaQuPVvrtmz6</a></td><td>2,207,447</td><td>863,134</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice9wcMu5hLF4g81u8nioL5mmSHTApw" rel="noopener nofollow">1dice9wcMu5hLF4g81u8nioL5mmSHTApw</a></td><td>1,189,383</td><td>355,513</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice7fUkz5h4z2wPc1wLMPWgB5mDwKDx" rel="noopener nofollow">1dice7fUkz5h4z2wPc1wLMPWgB5mDwKDx</a></td><td>871,370</td><td>472,504</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice7W2AicHosf5EL3GFDUVga7TgtPFn" rel="noopener nofollow">1dice7W2AicHosf5EL3GFDUVga7TgtPFn</a></td><td>789,785</td><td>612,483</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice6YgEVBf88erBFra9BHf6ZMoyvG88" rel="noopener nofollow">1dice6YgEVBf88erBFra9BHf6ZMoyvG88</a></td><td>678,364</td><td>228,212</td></tr><tr><td class="text"><a href="https://mempool.space/address/1diceDCd27Cc22HV3qPNZKwGnZ8QwhLTc" rel="noopener nofollow">1diceDCd27Cc22HV3qPNZKwGnZ8QwhLTc</a></td><td>499,271</td><td>105,949</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice5wwEZT2u6ESAdUGG6MHgCpbQqZiy" rel="noopener nofollow">1dice5wwEZT2u6ESAdUGG6MHgCpbQqZiy</a></td><td>490,351</td><td>67,545</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice7EYzJag7SxkdKXLr8Jn14WUb3Cf1" rel="noopener nofollow">1dice7EYzJag7SxkdKXLr8Jn14WUb3Cf1</a></td><td>421,351</td><td>263,767</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice1e6pdhLzzWQq7yMidf6j8eAg7pkY" rel="noopener nofollow">1dice1e6pdhLzzWQq7yMidf6j8eAg7pkY</a></td><td>410,667</td><td>2,956</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice6DPtUMBpWgv8i4pG8HMjXv9qDJWN" rel="noopener nofollow">1dice6DPtUMBpWgv8i4pG8HMjXv9qDJWN</a></td><td>352,476</td><td>144,138</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice6GV5Rz2iaifPvX7RMjfhaNPC8SXH" rel="noopener nofollow">1dice6GV5Rz2iaifPvX7RMjfhaNPC8SXH</a></td><td>121,641</td><td>10,502</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice4J1mFEvVuFqD14HzdViHFGi9h4Pp" rel="noopener nofollow">1dice4J1mFEvVuFqD14HzdViHFGi9h4Pp</a></td><td>98,933</td><td>9,790</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice6gJgPDYz8PLQyJb8cgPBnmWqCSuF" rel="noopener nofollow">1dice6gJgPDYz8PLQyJb8cgPBnmWqCSuF</a></td><td>81,065</td><td>12,753</td></tr><tr><td class="text"><a href="https://mempool.space/address/1dice2xkjAAiphomEJA5NoowpuJ18HT1s" rel="noopener nofollow">1dice2xkjAAiphomEJA5NoowpuJ18HT1s</a></td><td>75,637</td><td>2,070</td></tr></tbody></table></div>
+
+<p class="muted">Counts are confirmed transactions per address from the mempool.space API, including
+bets, payouts and later transactions. The address list comes from the <code>1dice</code> prefix
+search, so it also includes some copycat vanity addresses and may miss others.</p>
+
+<h2>Spam or success?</h2>
+<p>Not everybody was happy. Many developers and node operators watched blockchain space fill up with
+bets and tiny payouts, and called it spam, even a slow-motion attack on the network. Bitcoin Core
+0.8.2 (May 2013) made very small "dust" outputs non-standard, a change that hit the game's small
+replies. It was the first big argument about what the blockchain is <em>for</em>, years before the
+block-size dispute described in <a href="scaling-war.html">The scaling war, written in the chain</a>,
+and a question that still has no settled answer.</p>
+
+<h2>What happened next</h2>
+<p>In July 2013 Voorhees sold Satoshi Dice for 126,315&nbsp;BTC, about $11.5 million at the time.
+In 2014 the US Securities and Exchange Commission settled charges against him over shares in the
+company that had been sold for bitcoin without registration. The game moved to other chains later,
+but its 2012 bets remain part of every full copy of Bitcoin, millions of small wins and losses
+that every new node still has to download and check.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: rolling dice with hashes</h2>
+<h3>The roll</h3>
+<p>According to the <a href="https://en.bitcoin.it/wiki/Satoshi_Dice">Bitcoin Wiki</a>, the site
+combined the bet's transaction hash with its secret and hashed the result with SHA-512. Part of
+that hash was read as a "lucky number" from 0 to 65,535. If it was below the address's target,
+the bet won. Each address had its own target and payout, with a house edge of about 1.9%.</p>
+<pre class="card"><code>lucky = number_from(SHA512(secret, bet_txid))   # 0 … 65,535
+win   = lucky &lt; target_of(address)              # e.g. 1dice1e6…: target 1, pays 64,000×</code></pre>
+<p>The player cannot predict the roll, because the secret is unknown. The house cannot choose
+the roll, because it committed to the secret before seeing the bet. Once the secret is published,
+anyone can verify every past roll. This commit-and-reveal pattern is the core of every
+"provably fair" game.</p>
+
+<h3>Finding the addresses</h3>
+<p>There is no official list in the chain itself, so the site searches for addresses that start
+with <code>1dice</code>, using mempool.space's address-prefix API. The API returns at most ten
+matches per prefix, so the search goes one character deeper, through <code>1dice1</code>,
+<code>1diceA</code> … for every Base58 character: <a class="code" href="../code/chainmessages/dice.py.html#L22-L24" rel="noopener"><code>dice.py · prefixes()</code></a>,
+<a class="code" href="../code/chainmessages/dice.py.html#L27-L32" rel="noopener"><code>dice.py · addresses()</code></a>.</p>
+
+<h3>Counting the transactions</h3>
+<p>For each address, <a class="code" href="../code/chainmessages/dice.py.html#L35-L42" rel="noopener"><code>dice.py · address_stats()</code></a> reads the confirmed transaction count and the
+total received. A bet and its payout are separate transactions, but both touch the address, so
+the count includes both, plus anything sent to these addresses since. The table is rendered by
+<a class="code" href="../code/chainmessages/gallery.py.html#L137-L153" rel="noopener"><code>gallery.py · dice_table()</code></a>.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://en.bitcoin.it/wiki/Satoshi_Dice">Bitcoin Wiki: Satoshi Dice</a> — the historical game rules and address list used for this site’s counts.</li>
+<li><a href="https://www.sec.gov/files/litigation/admin/2014/33-9592.pdf">SEC administrative order, June 2014 (PDF)</a> — the primary source for the share offerings, the sale and the settlement.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from puzzles &amp; mysteries</h2><div class="cards"><a class="card reveal" href="../stories/puzzles-and-bounties.html"><span class="card-top"><span class="card-tag">Puzzles &amp; mysteries</span><span class="card-index">FILE 01</span></span><h3>The puzzles that left clues on-chain</h3><p>A 256-address challenge, a cipher that points to a prize, and wallets offered as bounties: the blockchain became a public noticeboard for mysteries with money attached.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/puzzle-transaction.html"><span class="card-top"><span class="card-tag">Puzzles &amp; mysteries</span><span class="card-index">FILE 02</span></span><h3>256 locks, waiting to be picked</h3><p>In January 2015 an anonymous person locked bitcoin behind 256 keys, each one twice as hard to find as the last. Ten years later, most are still waiting.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/firsts-and-fortunes.html"><span class="card-top"><span class="card-tag">Puzzles &amp; mysteries</span><span class="card-index">FILE 03</span></span><h3>Firsts, pizzas and half a million coins</h3><p>The first payment, the first famous purchase, a record-breaking transfer and the early miner whose identity may never be known.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

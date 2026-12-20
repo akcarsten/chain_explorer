@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The wizard that filled a block · Bitcoin Footnotes</title>
+<meta name="description" content="In 2011 people hid pictures in fake addresses. In 2023 a single image filled an entire block. Ordinals made pictures part of Bitcoin again, and the fight began.">
+<meta property="og:title" content="The wizard that filled a block">
+<meta property="og:description" content="In 2011 people hid pictures in fake addresses. In 2023 a single image filled an entire block. Ordinals made pictures part of Bitcoin again, and the fight began.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Images &amp; hidden files · Case file 14</p><h1>The wizard that filled a block</h1><p class="lead">In 2011 people hid pictures in fake addresses. In 2023 a single image filled an entire block. Ordinals made pictures part of Bitcoin again, and the fight began.</p><div class="story-meta"><span>Field notes</span><span>3 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start"><!-- title: The wizard that filled a block -->
+<!-- summary: In 2011 people hid pictures in fake addresses. In 2023 a single image filled an entire block. Ordinals made pictures part of Bitcoin again, and the fight began. -->
+<!-- order: 14 -->
+<h1>The wizard that filled a block</h1>
+<p class="lead">On 1 February 2023, almost all of a Bitcoin block was one picture: a wizard.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<figure class="story-plate">
+  <figcaption class="notice"><b>Taproot Wizard #0001.</b> The artwork is hosted by the creators, not this
+  site. <a href="https://taprootwizards.com/collection">View the creators’ collection</a> to see
+  their preview. The full
+  3,915,537-byte JPEG is <a href="https://ordinals.com/inscription/0301e0480b374b32851a9462db29dc19fe830a7f7d7a88b81612b9d42099c0aei0">inscription #652</a>
+  in <a href="https://mempool.space/block/774628">block 774,628</a>.</figcaption>
+</figure>
+
+<p>Block 774,628 was mined by the Luxor pool. At 3,955,272 bytes it was the largest block Bitcoin
+had ever produced, close to the hard limit. It had 63 transactions, but one of them took up 99.6%
+of the space. Inside it was a 3.9-megabyte JPEG of a cartoon wizard: the first of the
+<em>Taproot Wizards</em>.</p>
+
+<p>Twelve years earlier, people had smuggled a 9-kilobyte Bitcoin logo into the chain by
+disguising it as hundreds of fake addresses (see <a href="on-chain-images.html">Pictures in a
+payment network</a>). Now a picture more than 400 times larger fitted into a single
+transaction, without any disguise. What had changed?</p>
+
+<h2>Inscription #0</h2>
+<p>Two upgrades, years apart. SegWit (2017) counted signature data at a quarter of its size, to
+make room for more transactions. Taproot (2021) removed the size limits on some scripts. Neither
+was meant for pictures. But in December 2022 the developer Casey Rodarmor launched
+<em>Ordinals</em>, a way to number every satoshi and attach files to them, which he called
+inscriptions.</p>
+
+<p>Inscription #0 went into block 767,430 on 14 December 2022: a 793-byte PNG of a pixel-art
+skull. Within months, there were millions of inscriptions: art, text, games, tokens. Fees rose.
+Blocks filled. Some celebrated a new art scene on the most secure network in the world. Others
+called it spam and said it was an attack on Bitcoin's purpose. It is
+<a href="satoshi-dice.html">the old dice argument</a>, ten years later, at a much larger scale,
+and it led directly to <a href="op-return-wars.html">the OP_RETURN wars</a>.
+<a href="https://ordinals.com/inscription/6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0">View the original skull at ordinals.com.</a></p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: an envelope that is never opened</h2>
+<p>A Taproot output can be spent by revealing a script and satisfying it. Ordinals put the file
+into that script, inside a branch that never runs:</p>
+<pre class="card"><code>&lt;public key&gt; OP_CHECKSIG
+OP_FALSE OP_IF
+  "ord"
+  01  "image/png"          content type
+  OP_0                     separator
+  &lt;up to 520 bytes&gt; …      the file, in as many pushes as needed
+OP_ENDIF</code></pre>
+<p><code>OP_FALSE OP_IF</code> means "if false", so the node skips everything up to
+<code>OP_ENDIF</code>. The data is valid script that is never executed. It sits in the witness,
+where each byte costs a quarter of normal block space.</p>
+<p>Inscribing takes two transactions: one commits to the script by creating a Taproot output, the
+next spends it and reveals the script. The site parses the envelope from the reveal transaction's
+witness: <a class="code" href="../code/chainmessages/oddities.py.html#L127-L144" rel="noopener"><code>oddities.py · inscription()</code></a>, <a class="code" href="../code/chainmessages/oddities.py.html#L147-L149" rel="noopener"><code>oddities.py · inscription_of()</code></a>. Applied to
+inscription #0 it finds an <code>image/png</code> of 793 bytes. To find the wizard,
+<a class="code" href="../code/chainmessages/oddities.py.html#L152-L157" rel="noopener"><code>oddities.py · largest_tx()</code></a> scans block 774,628 for its heaviest transaction,
+<code>0301e048…c0ae</code>: weight 3,938,665 of a maximum 4,000,000, carrying a
+3,915,537-byte <code>image/jpeg</code>.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://mempool.space/block/774628">Bitcoin block 774,628</a> — the block and transaction weights behind the “four-megabyte wizard” story.</li>
+<li><a href="https://taprootwizards.com/collection">Taproot Wizards’ collection</a> — the creators’ preview of the artwork.</li>
+<li><a href="https://docs.ordinals.com/inscriptions.html">The Ordinal Theory Handbook: Inscriptions</a> — the witness envelope format used to find and read the image.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from images &amp; hidden files</h2><div class="cards"><a class="card reveal" href="../stories/on-chain-images.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 01</span></span><h3>Files in a payment network</h3><p>Bitcoin has no place for files, so people disguised images, poems and sound as transactions. From an anonymous logo to an incomplete moon-landing soundtrack.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/whitepaper.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 02</span></span><h3>The white paper inside the chain</h3><p>In April 2013 someone hid the complete Bitcoin white paper in a single transaction, signed the tools &quot;Satoshi Nakamoto&quot; and sent a tip to the Genesis block.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/address-library.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 03</span></span><h3>The library disguised as addresses</h3><p>Sonnet, scripture, science and a personal dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

@@ -1,5 +1,5 @@
 ﻿<!-- title: A guest book in the blocks -->
-<!-- summary: In 2016 and 2017 the HaoBTC pool filled almost 1,500 blocks with lines from its users: poems, jokes, regrets and a marriage proposal that got an answer. -->
+<!-- summary: In 2016 and 2017 the HaoBTC pool filled almost 1,500 blocks with lines from its users: poems, jokes, regrets and a proposal answered 17 blocks later. -->
 <!-- order: 8 -->
 <h1>A guest book in the blocks</h1>
 <p class="lead">For eight months, one mining pool let strangers write in its blocks. They wrote
@@ -16,13 +16,16 @@ German. Who they were, and how their words got into the blocks, the chain does n
 words remain, each one in a block that took the whole world's mining power to produce.</p>
 
 <h2>Love, answered</h2>
-<p>On 14 June 2016 one block carried a marriage proposal, addressed by name. Seventeen blocks and
-about two hours later, another block from the same pool carried the answer:</p>
+<p>On 14 June 2016, one coinbase carried a proposal:</p>
+
+{{quote:Sun Chun Yu: Zhuang Yuan, will you marry me?}}
+
+<p>Seventeen blocks later, the reply appeared:</p>
 
 {{quote:Zhuang Yuan: YES!}}
 
-<p>Nothing else is known about the couple. Their engagement is recorded in a ledger that tens of
-thousands of computers keep in sync, and will be for as long as Bitcoin runs.</p>
+<p>The names and words are part of the public record. The pool tag identifies the mining pool;
+it does not verify the real-world identities behind the names or who submitted either message.</p>
 
 <h2>Poetry and literature</h2>
 {{quote:今夕复何夕，共此灯烛光}}
@@ -45,17 +48,19 @@ investor slang, a "leek" is a small trader who keeps getting cut down by the mar
 {{quote:比特币的价值在于它是更好的货币}}
 <p class="muted">"The value of Bitcoin is that it is better money."</p>
 
-{{quote:Satoshi, I hate you. You destroyed and rebuilt my life}}
+<p>One contributor's mood could change in a single sentence. A message at block 417,099 reads:</p>
 
-{{quote:退欧保平安}}
-<p class="muted">"Leave the EU, stay safe." Mined in the days after Britain's EU referendum
-in June 2016.</p>
+{{quote:Satoshi, I hate you}}
+
+<p>The author is unknown, and the line is one person's reaction—not a verdict on the pool or the
+Bitcoin community. The messages range from affection to frustration; that contrast is part of
+what makes this guest book worth reading.</p>
 
 {{quote:The show must go on. In memory of Freddie Mercury}}
 
 <p>Then, in February 2017, the messages stopped.</p>
 
-<p><a href="../archive.html?q=haobtc">Read all HaoBTC messages in the archive →</a></p>
+<p><a href="#sources">Trace these excerpts to their blocks →</a></p>
 
 <section class="deepdive" id="deep-dive">
 <h2>Deep dive: poetry in 100 bytes</h2>
@@ -84,7 +89,8 @@ when the same coinbase carries the pool's tag: {{code:extract.py:pool_for}}.</p>
 <section class="story-sources" id="sources">
 <h2>Sources &amp; references</h2>
 <ul>
-<li><a href="https://mempool.space/block/416236">Block 416,236</a> and <a href="https://mempool.space/block/416253">block 416,253</a> — the coinbases behind the marriage proposal and reply.</li>
-<li><a href="../archive.html?q=haobtc">The decoded HaoBTC archive</a> — the source for the quotations and the message count; a pool tag is not proof of who wrote a message.</li>
+<li><a href="https://mempool.space/block/416236">Block 416,236</a> and <a href="https://mempool.space/block/416253">block 416,253</a> — the public coinbase records for the proposal and reply.</li>
+<li><a href="https://mempool.space/block/417099">Block 417,099</a> — the anonymous message about Satoshi.</li>
+<li>The message count and pool labels come from this project's decoded dataset; the extraction method and source code are documented in the deep dive.</li>
 </ul>
 </section>

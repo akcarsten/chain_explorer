@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The white paper inside the chain · Bitcoin Footnotes</title>
+<meta name="description" content="In April 2013 someone hid the complete Bitcoin white paper in a single transaction, signed the tools &quot;Satoshi Nakamoto&quot; and sent a tip to the Genesis block.">
+<meta property="og:title" content="The white paper inside the chain">
+<meta property="og:description" content="In April 2013 someone hid the complete Bitcoin white paper in a single transaction, signed the tools &quot;Satoshi Nakamoto&quot; and sent a tip to the Genesis block.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Images &amp; hidden files · Case file 05</p><h1>The white paper inside the chain</h1><p class="lead">In April 2013 someone hid the complete Bitcoin white paper in a single transaction, signed the tools &quot;Satoshi Nakamoto&quot; and sent a tip to the Genesis block.</p><div class="story-meta"><span>Field notes</span><span>4 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start">﻿<!-- title: The white paper inside the chain -->
+<!-- summary: In April 2013 someone hid the complete Bitcoin white paper in a single transaction, signed the tools "Satoshi Nakamoto" and sent a tip to the Genesis block. -->
+<!-- order: 5 -->
+<h1>The white paper inside the chain</h1>
+<p class="lead">Bitcoin's founding document is stored inside Bitcoin, byte for byte. Whoever put
+it there signed with Satoshi's name.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<p>On 6 April 2013, block 230,009 confirmed a transaction that made no sense as a payment. It had
+948 outputs. 946 of them were "multisig" outputs, which normally list several public keys, any one
+of which can unlock the coins. But these keys were not keys. Laid end to end, they formed a file
+of 184,292 bytes, starting with <code>%PDF-1.4</code>.</p>
+
+<p>It is <em>Bitcoin: A Peer-to-Peer Electronic Cash System</em>, the nine pages Satoshi
+Nakamoto announced on a cryptography mailing list in 2008. The copy in the chain is identical, bit for
+bit, to the one on bitcoin.org.</p>
+
+<figure class="story-diagram">
+  <figcaption><b>How a PDF fits inside a payment.</b> A schematic of the recovery process.</figcaption>
+  <ol class="story-steps">
+    <li><b>946 multisig outputs</b><span>Each carries three 65-byte fields that look like public keys.</span></li>
+    <li><b>Join the bytes</b><span>Read the 8-byte header: the file length and its CRC32 checksum.</span></li>
+    <li><b>Recover the PDF</b><span>Keep 184,292 bytes and check that their SHA-256 matches the published copy.</span></li>
+  </ol>
+</figure>
+
+<table><tbody><tr><th>Transaction</th><td><a href="https://mempool.space/tx/54e48e5f5c656b26c3bca14a8c95aa583d07ebe84dde3b7dd4a78f4e4186e713" rel="noopener nofollow">54e48e5f5c656b26…</a> (block 230,009, 6 April 2013)</td></tr><tr><th>Decoded size</th><td>184,292 bytes</td></tr><tr><th>SHA-256</th><td class="text">b1674191a88ec5cdd733e4240a81803105dc412d6c6708d53ab94fc248f4f553</td></tr><tr><th>Matches bitcoin.org</th><td>Yes, byte for byte (<a href="https://bitcoin.org/bitcoin.pdf">bitcoin.org/bitcoin.pdf</a>)</td></tr></tbody></table>
+
+<h2>The tools, signed "Satoshi Nakamoto"</h2>
+<p>The sender had prepared this. Eighteen blocks earlier, in block 229,991, two other transactions
+stored two small Python programs in the same way: an uploader, the "File insertion tool for
+Bitcoin", and a 1,130-byte downloader that reverses it. Their header reads:</p>
+
+<pre class="card"><code># File downloader
+# Requires git://github.com/jgarzik/python-bitcoinrpc.git
+#
+# (c) 2013 Satoshi Nakamoto All Rights Reserved</code></pre>
+
+<p>Satoshi had stopped writing to the Bitcoin community two years earlier. Hardly anyone thinks
+these lines are really from Satoshi. But nobody has claimed them either. All three transactions
+send exactly one satoshi, the smallest possible amount, to the address of the Genesis block, as
+if to leave a calling card at the founder's door.</p>
+
+<p>The same tool was used for other uploads, among them a WikiLeaks archive spread over more
+than a hundred transactions. That one is not reproduced here.</p>
+
+<h2>A document that cannot be burned</h2>
+<p>The white paper is on bitcoin.org, on thousands of mirrors and in libraries. But in 2021, after
+a UK court case over who owns its copyright, bitcoin.org blocked the PDF for visitors from the UK.
+The copy in block 230,009 is beyond any court's reach. As long as one full node runs anywhere, so
+does the paper that started it.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: 946 multisig outputs and a checksum</h2>
+<p>A bare multisig output script looks like this:</p>
+<pre class="card"><code>51 41 &lt;65 bytes&gt; 41 &lt;65 bytes&gt; 41 &lt;65 bytes&gt; 53 ae
+OP_1 push(65) push(65) push(65) OP_3 OP_CHECKMULTISIG   (1-of-3)</code></pre>
+<p>Each <code>41</code> pushes 65 bytes, the size of an uncompressed public key. Nobody checks
+that they are valid keys until someone tries to spend the output, which never happens. So each
+output can carry 3 × 65 = 195 bytes of arbitrary data.</p>
+<p>The extraction collects the pushes of every output ending in <code>OP_CHECKMULTISIG</code>
+and joins them: <a class="code" href="../code/chainmessages/txdata.py.html#L82-L97" rel="noopener"><code>txdata.py · script_pushes()</code></a>, <a class="code" href="../code/chainmessages/txdata.py.html#L100-L107" rel="noopener"><code>txdata.py · multisig_payload()</code></a>. The
+uploader's format then adds a small header:</p>
+<pre class="card"><code>bytes 0–3   file length, little-endian      (184,292)
+bytes 4–7   CRC32 of the file, little-endian
+bytes 8…    the file, followed by padding in the last output</code></pre>
+<p><a class="code" href="../code/chainmessages/txdata.py.html#L110-L117" rel="noopener"><code>txdata.py · uploader_file()</code></a> reads the header, cuts the file to length and checks the
+CRC32. The decoded PDF's SHA-256 is then compared with the published hash of the bitcoin.org copy:
+<a class="code" href="../code/chainmessages/artifacts.py.html#L109-L134" rel="noopener"><code>artifacts.py · chain_candidates()</code></a>.</p>
+
+<h3>Decode it yourself</h3>
+<p>This uses the public mempool.space API and only the Python standard library:</p>
+<pre class="card"><code>import hashlib, json, urllib.request, zlib
+
+TX = "54e48e5f5c656b26c3bca14a8c95aa583d07ebe84dde3b7dd4a78f4e4186e713"
+outs = json.load(urllib.request.urlopen(f"https://mempool.space/api/tx/{TX}"))["vout"]
+data = b"".join(
+    bytes.fromhex(part)
+    for o in outs if o["scriptpubkey_type"] == "multisig"
+    for part in o["scriptpubkey_asm"].split()
+    if not part.startswith("OP_")
+)
+length = int.from_bytes(data[:4], "little")
+pdf = data[8:8 + length]
+assert zlib.crc32(pdf) == int.from_bytes(data[4:8], "little")
+print(hashlib.sha256(pdf).hexdigest())
+open("bitcoin.pdf", "wb").write(pdf)</code></pre>
+<p>It prints <code>b1674191…f553</code>, the same hash as the copy on
+<a href="https://bitcoin.org/bitcoin.pdf">bitcoin.org</a>.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://satoshi.nakamotoinstitute.org/emails/cryptography/1/">Satoshi’s October 2008 announcement</a> — the original cryptography mailing-list post, years before anyone uploaded the PDF to the chain.</li>
+<li><a href="https://bitcoin.org/bitcoin.pdf">The original white paper (PDF)</a> — the published copy used for the SHA-256 comparison.</li>
+<li><a href="https://mempool.space/tx/54e48e5f5c656b26c3bca14a8c95aa583d07ebe84dde3b7dd4a78f4e4186e713">The white-paper transaction</a> — the 2013 output scripts from which the file is reconstructed.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from images &amp; hidden files</h2><div class="cards"><a class="card reveal" href="../stories/on-chain-images.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 01</span></span><h3>Files in a payment network</h3><p>Bitcoin has no place for files, so people disguised images, poems and sound as transactions. From an anonymous logo to an incomplete moon-landing soundtrack.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/address-library.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 02</span></span><h3>The library disguised as addresses</h3><p>Sonnet, scripture, science and a personal dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/trump-47.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 03</span></span><h3>The portrait hidden in block 879,613</h3><p>A miner arranged thousands of payments so a block explorer would reveal a portrait of the incoming president. The picture is real, but where does it live?</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

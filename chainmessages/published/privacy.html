@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy notice · Bitcoin Footnotes</title>
+<meta name="description" content="Decoded messages miners embedded in Bitcoin coinbase transactions, from the Genesis block onwards.">
+<meta property="og:title" content="Privacy notice">
+<meta property="og:description" content="Decoded messages miners embedded in Bitcoin coinbase transactions, from the Genesis block onwards.">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><nav><a class="brand" href="index.html">⛓ Bitcoin Footnotes</a>
+<a href="explore.html">Explore</a><a href="timeline.html">Timeline</a>
+<a href="gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main>
+<h1>Privacy notice</h1>
+<h2>Controller and contact</h2>
+<p>The controller responsible for this site is Carsten Klein, c/o
+POSTFLEX PFX-622-815, Emsdettener Straße 10, 48268 Greven.
+For privacy questions or requests, email
+<code>contact@bitcoinfootnotes.com</code>.</p>
+<h2>Hosting and server logs</h2>
+<p>This static website is hosted and delivered through Cloudflare Pages, provided by
+Cloudflare, Inc. in the United States and the Cloudflare Group. When you request a page,
+Cloudflare processes technical connection data, which may include your IP address, requested
+URL, referrer, browser information and routing or security data, to deliver and protect the
+site. The lawful basis is our legitimate interest in reliable and secure operation (GDPR
+Article 6(1)(f)). We do not run analytics or receive or store visitor request logs ourselves.
+Cloudflare's retention depends on the service and purpose; it retains personal data according
+to its published <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Privacy
+Policy</a> and applicable legal obligations. Cloudflare may process data internationally,
+including in the United States, subject to its applicable data-protection safeguards. See
+Cloudflare's <a href="https://www.cloudflare.com/cloudflare-customer-dpa/" rel="noopener">Data
+Processing Addendum</a>.</p>
+<h2>Contacting us</h2>
+<p>If you email us, we process your email address and the information in your message to
+respond and handle your request. The lawful basis is our legitimate interest in responding
+to correspondence (GDPR Article 6(1)(f)); where a request concerns a legal obligation, we
+process it as necessary to meet that obligation (Article 6(1)(c)). Cloudflare Email Routing
+forwards messages to Gmail; Cloudflare states that Email Routing does not store or access
+email content. Gmail is provided in the EEA by Google Ireland Limited, Ireland. The providers
+may process data internationally under their applicable data-protection terms and safeguards.
+We delete ordinary correspondence within three months after the matter is resolved. We retain
+only records subject to statutory retention duties for the applicable period, or records
+needed for an unresolved matter or to establish, exercise or defend legal claims.</p>
+<h2>Messages and files from the Bitcoin blockchain</h2>
+<p>This site publishes selected text and files found in public Bitcoin transactions and
+publicly available historical sources, with historical context and analysis. The source material
+may include pseudonymous identifiers and messages that can be personal data. Public availability
+does not make it off-limits. Personal data is not automatically excluded: we weigh a record's
+historical value, identifiability and likely impact, and include names or exact references when
+they help explain a verifiable event. We distinguish words written in a transaction from verified
+real-world identity, avoid unsupported attribution, and do not build profiles or use this material
+for marketing or decisions about individuals. Our documentary purpose may support a legitimate
+interest under GDPR Article 6(1)(f) where publication is proportionate. If material would reveal
+sensitive information about an identifiable person, we consider the separate GDPR conditions and
+do not publish it without an applicable basis. We review the selection when it changes or when a
+credible privacy concern is raised.</p>
+<p>You may object to processing based on legitimate interests and may request access,
+rectification, erasure or restriction of processing. We assess each request under the GDPR
+and applicable exceptions. We can remove or restrict copies published on this site where
+required or appropriate; we cannot change the Bitcoin blockchain itself. You may also lodge
+a complaint with your competent data-protection supervisory authority.</p>
+<h2>Cookies, analytics and external links</h2>
+<p>This site, as currently built, does not use analytics or advertising services, and does not
+set cookies or use browser storage for tracking. External services are opened only when you
+follow a link; the destination then processes your request under its own privacy notice.
+Review this section before adding embeds, analytics, advertising or other third-party code.</p>
+<h2>Retention and your rights</h2>
+<p>We retain published material only while it continues to serve the documented historical
+purpose, and review it when the collection changes or a privacy concern is raised. We retain
+privacy correspondence only as long as needed to handle the request and meet applicable legal
+obligations. For requests concerning published material, contact us using the address above and
+include the relevant page URL. You may exercise the rights described above or contact your
+competent supervisory authority.</p>
+</main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="about.html">About &amp; methods</a> ·
+<a href="explore.html">Explore the stories</a> ·
+<a href="impressum.html">Legal notice</a> ·
+<a href="privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

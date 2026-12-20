@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2,130 bitcoins thrown into a hole · Bitcoin Footnotes</title>
+<meta name="description" content="In January 2014 thousands of people sent bitcoin to an address built so that nobody could spend from it. They did it on purpose, and it worked.">
+<meta property="og:title" content="2,130 bitcoins thrown into a hole">
+<meta property="og:description" content="In January 2014 thousands of people sent bitcoin to an address built so that nobody could spend from it. They did it on purpose, and it worked.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Turning points · Case file 11</p><h1>2,130 bitcoins thrown into a hole</h1><p class="lead">In January 2014 thousands of people sent bitcoin to an address built so that nobody could spend from it. They did it on purpose, and it worked.</p><div class="story-meta"><span>Field notes</span><span>4 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start"><!-- title: 2,130 bitcoins thrown into a hole -->
+<!-- summary: In January 2014 thousands of people sent bitcoin to an address built so that nobody could spend from it. They did it on purpose, and it worked. -->
+<!-- order: 11 -->
+<h1>2,130 bitcoins thrown into a hole</h1>
+<p class="lead">The address reads <code>1CounterpartyXXXXXXXXXXXXXXXUWLpVr</code>. Everything sent
+there is, for all practical purposes, gone forever. In one month, people sent it 2,130 bitcoins.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<p>Bitcoin addresses are normally random-looking strings, derived from a secret key. This one
+is not. It spells a name, then a row of X's, like a line drawn through a cheque. It was not made
+from a key; it was made from words. Somewhere in the vastness of possible keys, one that fits it
+may exist. Finding it would mean breaking the hash functions that protect every bitcoin.</p>
+
+<p>Between 2 January and 3 February 2014, a window of 5,000 blocks, anyone could send bitcoin
+there. In return, a new system called Counterparty credited the sender with its own token, XCP,
+recorded on top of Bitcoin. Earlier senders got more: up to 1,500 XCP per bitcoin at the start,
+falling to 1,000 at the end. When the window closed, about 2,130 BTC had been destroyed, and
+2,648,755 XCP existed.</p>
+
+<figure class="story-diagram">
+  <figcaption><b>Two ledgers, one burn.</b> Bitcoin recorded the payment; Counterparty interpreted it.</figcaption>
+  <ol class="story-steps">
+    <li><b>On Bitcoin</b><span>A payment lands at the dedicated burn address.</span></li>
+    <li><b>On Counterparty</b><span>The protocol recognizes qualifying payments inside the 5,000-block window.</span></li>
+    <li><b>In the sender’s balance</b><span>Counterparty credits XCP. Earlier burns earned more XCP per BTC.</span></li>
+  </ol>
+</figure>
+
+<h2>Proof of burn</h2>
+<p>The idea was new and a little absurd. Most new tokens of the time were pre-mined by their
+founders or sold for money. Counterparty did neither. The founders kept nothing; the bitcoins
+went to nobody. The only way to get XCP was to give something up, in public, in a way anybody
+could check. It was called <em>proof of burn</em>.</p>
+
+<p>The address is still there and still receives coins: 3,148 transactions and 2,131 BTC in
+total, according to mempool.space. It has never sent a single satoshi. At today's prices, the
+hole is worth a fortune, and every node in the world keeps track of it, forever.</p>
+
+<p>Counterparty itself stored its messages in Bitcoin transactions: token issues, trades and
+bets, using fake multisig keys and OP_RETURN outputs. It was one of the projects that pushed
+Bitcoin's developers into the <a href="op-return-wars.html">OP_RETURN debate</a>.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: how to make an address without a key</h2>
+<p>A legacy Bitcoin address is 25 bytes, written in Base58:</p>
+<pre class="card"><code>version (1 byte: 0x00) | 20-byte hash of a public key | 4-byte checksum</code></pre>
+<p>The checksum is the first four bytes of the double SHA-256 of the first 21 bytes. To make a
+readable address, you work backwards: write the text you want, pad it to full length, decode it
+from Base58, keep the first 21 bytes, and compute a fresh checksum. Only the last few characters
+change. The 20 bytes in the middle now stand where a hash of a public key belongs, but they came
+from text. To spend from the address, someone would have to find a public key that hashes to
+exactly these bytes: a preimage attack on SHA-256 and RIPEMD-160, far beyond any computer.</p>
+<pre class="card"><code>&gt;&gt;&gt; burn_address("1CounterpartyXXXXXXXXXXXXXXX", pad="X")
+'1CounterpartyXXXXXXXXXXXXXXXUWLpVr'</code></pre>
+<p>Padding with X reproduces the real address exactly. Other padding characters give other
+valid addresses that are just as far out of reach. Code: <a class="code" href="../code/chainmessages/oddities.py.html#L64-L77" rel="noopener"><code>oddities.py · burn_address()</code></a>,
+<a class="code" href="../code/chainmessages/oddities.py.html#L55-L61" rel="noopener"><code>oddities.py · base58check()</code></a>, <a class="code" href="../code/chainmessages/oddities.py.html#L48-L52" rel="noopener"><code>oddities.py · base58_decode()</code></a>. The address statistics
+come from <a class="code" href="../code/chainmessages/dice.py.html#L35-L42" rel="noopener"><code>dice.py · address_stats()</code></a>.</p>
+<p>Compare a real vanity address like Satoshi Dice's <code>1dice…</code> (see
+<a href="satoshi-dice.html">the dice story</a>): it was found by generating keys until one
+happened to match five characters. Matching 28 characters this way would take longer than the
+age of the universe, many times over. So the readable text is strong evidence that the address
+was built from words, not generated from a key.</p>
+<p>It is not a mathematical proof that no key exists. There are about 2<sup>256</sup> private
+keys but only 2<sup>160</sup> possible key hashes, so on average around 2<sup>96</sup> keys
+map to every address, this one included. The burn relies on the same assumption as every other
+bitcoin: that nobody can find such a key. If someone ever did, burned coins would be the least of
+Bitcoin's problems.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://docs.counterparty.io/docs/basics/what-is-the-history-of-counterparty/">Counterparty’s project history</a> — the 2014 burn window, exchange rate and token issuance figures.</li>
+<li><a href="https://mempool.space/address/1CounterpartyXXXXXXXXXXXXXXXUWLpVr">The burn address on Bitcoin</a> — the public payments, including those outside Counterparty’s issuance window.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from turning points</h2><div class="cards"><a class="card reveal" href="../stories/value-overflow.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 01</span></span><h3>The block that was erased</h3><p>On 15 August 2010 someone created 184 billion bitcoins out of nothing. Five hours later, Bitcoin rewrote its own history.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/duplicate-coinbases.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 02</span></span><h3>The 100 bitcoins that vanished</h3><p>In November 2010 two pairs of blocks contained the exact same transaction. 100 BTC disappeared, and Bitcoin&#x27;s code still carries a special exception for them.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/mt-gox-messages.html"><span class="card-top"><span class="card-tag">Turning points</span><span class="card-index">FILE 03</span></span><h3>Mt. Gox went silent. Bitcoin answered.</h3><p>In four February 2014 blocks, the chain filled with farewells, anger, a deliberately dead address and a tiny ASCII seal.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>

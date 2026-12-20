@@ -5,8 +5,8 @@ The Util module offers convenience functions to work motr efficiently with Block
 
 """
 
-import re
 import os
+import re
 from itertools import product
 from typing import Tuple
 
@@ -113,7 +113,7 @@ def find_markers(data: str) -> dict:
     return markers
 
 
-def match_markers(markers: list) -> Tuple[list, list]:
+def match_markers(markers: list) -> Tuple[list, list]:  # noqa: FA100
     """Function to validate and match file markers retrieved with find_file_markers.
     For example, Start of Image (SOI) or End of Image (EOI) markers can randomly occur in image
     as well as non-image data. The typical expectation is to find as many SOI markers as EOI markers.

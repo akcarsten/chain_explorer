@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What is really in there · Bitcoin Footnotes</title>
+<meta name="description" content="Researchers combed through every Bitcoin transaction and found more than 1,600 files. Most are harmless. Some are not, and every full node stores them.">
+<meta property="og:title" content="What is really in there">
+<meta property="og:description" content="Researchers combed through every Bitcoin transaction and found more than 1,600 files. Most are harmless. Some are not, and every full node stores them.">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
+<a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
+<a href="../gallery.html">Artifacts</a>
+<button class="theme-toggle" type="button" aria-pressed="false">Reading: dark</button></nav></header>
+<main><div class="story-head"><p class="kicker">Images &amp; hidden files · Case file 16</p><h1>What is really in there</h1><p class="lead">Researchers combed through every Bitcoin transaction and found more than 1,600 files. Most are harmless. Some are not, and every full node stores them.</p><div class="story-meta"><span>Field notes</span><span>3 min read</span><span>Chain record linked in story</span></div></div><div class="story-layout"><article id="story-start"><!-- title: What is really in there -->
+<!-- summary: Researchers combed through every Bitcoin transaction and found more than 1,600 files. Most are harmless. Some are not, and every full node stores them. -->
+<!-- order: 16 -->
+<h1>What is really in there</h1>
+<p class="lead">An archival Bitcoin node keeps the old blocks, including data that has nothing
+to do with money. In 2018, a team of researchers published an inventory of what it found.</p>
+<div class="dd-jump" role="navigation" aria-label="Story sections"><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a></div>
+
+<p>The stories on this site are the bright side: headlines, prayers, a guest book, a white paper,
+a logo. But they are found by looking for them. What do you find if you look at
+<em>everything</em>?</p>
+
+<h2>The inventory</h2>
+<p>Roman Matzutt and colleagues at RWTH Aachen University scanned the whole blockchain, about 251
+million transactions at the time, with detectors for every known way to insert data. Their
+paper, presented at the Financial Cryptography conference in 2018, counts 3,535,855 transactions
+carrying non-financial content: 1.4% of all transactions, 118.53 MiB in total.</p>
+
+<figure class="story-diagram">
+  <figcaption><b>Where the survey found data.</b> Share of 3,535,855 detected transactions in the
+    2018 study, not share of bytes or of today’s chain. Other methods accounted for less than 0.1%.</figcaption>
+  <ul class="story-bars">
+    <li><div class="bar-label"><a href="op-return-wars.html">OP_RETURN outputs</a><b>86.8%</b></div>
+      <div class="bar-track" aria-hidden="true"><span style="width:86.8%"></span></div></li>
+    <li><div class="bar-label"><span class="muted">Message archive not included in this preview.</span><b>13.13%</b></div>
+      <div class="bar-track" aria-hidden="true"><span style="width:13.13%"></span></div></li>
+  </ul>
+</figure>
+
+<p>Of the data inserted with dedicated tools, about 21.7% came from Apertus and 21.2% from the
+"Satoshi Uploader", the tools behind <a href="on-chain-images.html">the images</a> and
+<a href="whitepaper.html">the white paper</a>.</p>
+
+<p>They recovered more than 1,600 files, over 99% of them text or images.</p>
+
+<h2>The dark corner</h2>
+<p>Among them, the researchers also found content that is clearly objectionable, including links
+to sites with child sexual abuse material, and at least eight files with sexual content. They do
+not reproduce any of it, and neither does this site. The finding raised an uncomfortable
+question: in many countries, merely possessing such material is a crime. What does that mean for
+everyone running a node, who has no choice but to download all of it?</p>
+
+<p>No court has answered that question for Bitcoin. But it is one reason this site never shows a
+decoded file automatically. Every image here has been reviewed by hand before publication, and
+anything that is not on a short allow-list stays offline.</p>
+
+<h2>Still writing</h2>
+<p>The survey was done before <a href="ordinals-wizard.html">Ordinals</a> and Runes. Since then
+they have added many millions of inscriptions and messages, far more than everything before them. The
+inventory of Bitcoin's chain is no longer a research project. It is a moving target.</p>
+
+<section class="deepdive" id="deep-dive">
+<h2>Deep dive: every way to write into Bitcoin</h2>
+<p>A 2018 paper by Sward, Vecna and Stonedahl, <em>Data Insertion in Bitcoin's Blockchain</em>,
+sorts the methods into a handful of families. This site has code for most of them:</p>
+<table class="card">
+<thead><tr><th>Method</th><th>Where the data goes</th><th>Code</th></tr></thead>
+<tbody>
+<tr><td>Coinbase</td><td>the miner's free 100-byte script</td><td><a class="code" href="../code/chainmessages/extract.py.html#L125-L148" rel="noopener"><code>extract.py · text_runs()</code></a></td></tr>
+<tr><td>Fake addresses (P2PKH)</td><td>20 bytes per output, instead of a key hash</td><td><a class="code" href="../code/chainmessages/txdata.py.html#L120-L127" rel="noopener"><code>txdata.py · p2pkh_payload()</code></a></td></tr>
+<tr><td>Fake multisig keys</td><td>up to 3 × 65 bytes per output</td><td><a class="code" href="../code/chainmessages/txdata.py.html#L100-L107" rel="noopener"><code>txdata.py · multisig_payload()</code></a></td></tr>
+<tr><td>OP_RETURN</td><td>an unspendable output, 40 to 100,000 bytes</td><td><a class="code" href="../code/chainmessages/txdata.py.html#L130-L135" rel="noopener"><code>txdata.py · op_return_payload()</code></a></td></tr>
+<tr><td>P2SH and witness scripts</td><td>data in the script revealed when spending</td><td><a class="code" href="../code/chainmessages/oddities.py.html#L127-L144" rel="noopener"><code>oddities.py · inscription()</code></a></td></tr>
+</tbody>
+</table>
+<p>Fake addresses and fake keys are the most harmful for the network: nobody can tell that they
+will never be spent, so every node keeps them in its set of unspent outputs forever. OP_RETURN and
+witness data at least do not have that cost.</p>
+<p>Recovering a file is the easy part. Before anything decoded is published here, it goes through
+a manual review and a hash allow-list: <a class="code" href="../code/chainmessages/gallery.py.html#L42-L66" rel="noopener"><code>gallery.py · publish_images()</code></a>.</p>
+</section>
+
+<section class="story-sources" id="sources">
+<h2>Sources &amp; references</h2>
+<ul>
+<li><a href="https://www.comsys.rwth-aachen.de/publication/2018/2018_matzutt_a-quantitative-analysis-of/">Matzutt et al., “A Quantitative Analysis of the Impact of Arbitrary Blockchain Content on Bitcoin” (2018)</a> — the original survey. Section 5 reports the transaction and file counts used here.</li>
+<li><a href="https://ledger.pitt.edu/ojs/index.php/ledger/article/view/101">Sward, Vecna and Stonedahl, “Data Insertion in Bitcoin’s Blockchain” (2018)</a> — a separate technical survey comparing insertion methods.</li>
+</ul>
+</section>
+</article><aside class="story-rail"><p class="eyebrow">In this story</p><a href="#story-start">The story</a><a href="#deep-dive">Technical deep dive</a><a href="#sources">Sources &amp; references</a><a href="#related">Related case files</a></aside></div><section class="story-end" id="related"><p class="eyebrow">Keep exploring</p><h2>More from images &amp; hidden files</h2><div class="cards"><a class="card reveal" href="../stories/on-chain-images.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 01</span></span><h3>Files in a payment network</h3><p>Bitcoin has no place for files, so people disguised images, poems and sound as transactions. From an anonymous logo to an incomplete moon-landing soundtrack.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/whitepaper.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 02</span></span><h3>The white paper inside the chain</h3><p>In April 2013 someone hid the complete Bitcoin white paper in a single transaction, signed the tools &quot;Satoshi Nakamoto&quot; and sent a tip to the Genesis block.</p><span class="card-arrow" aria-hidden="true">↗</span></a><a class="card reveal" href="../stories/address-library.html"><span class="card-top"><span class="card-tag">Images &amp; hidden files</span><span class="card-index">FILE 03</span></span><h3>The library disguised as addresses</h3><p>Sonnet, scripture, science and a personal dedication were packed into strings that looked like Bitcoin addresses. The first books arrived before OP_RETURN existed.</p><span class="card-arrow" aria-hidden="true">↗</span></a></div><p><a href="../explore.html">Browse all collections →</a></p></section></main>
+<footer class="site"><div>Data decoded from public Bitcoin transactions.
+Messages and files were written by anonymous users and do not reflect the views of this site.
+The blockchain records transactions and embedded data; attributions and interpretations are editorial.
+<span class="footer-links"><a href="../about.html">About &amp; methods</a> ·
+<a href="../explore.html">Explore the stories</a> ·
+<a href="../impressum.html">Legal notice</a> ·
+<a href="../privacy.html">Privacy</a></span></div></footer>
+<script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      reveal.unobserve(entry.target);
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+}
+const toggle = document.querySelector('.theme-toggle');
+if (toggle) {
+  const setTheme = light => {
+    document.documentElement.classList.toggle('light-theme', light);
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.textContent = light ? 'Reading: light' : 'Reading: dark';
+  };
+  toggle.addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light-theme');
+    setTheme(light);
+  });
+}
+const surprise = document.querySelector('[data-surprise]');
+if (surprise) surprise.addEventListener('click', event => {
+  event.preventDefault();
+  const links = JSON.parse(surprise.dataset.stories);
+  location.href = links[Math.floor(Math.random() * links.length)];
+});
+const replay = document.querySelector('[data-pluto-replay]');
+if (replay) {
+  const messages = JSON.parse(replay.querySelector('.pluto-data').textContent);
+  const slider = replay.querySelector('.pluto-slider');
+  const play = replay.querySelector('[data-play]');
+  const previous = replay.querySelector('[data-previous]');
+  const next = replay.querySelector('[data-next]');
+  const message = replay.querySelector('[data-message]');
+  const block = replay.querySelector('[data-block-link]');
+  const distance = replay.querySelector('[data-distance]');
+  const repetition = replay.querySelector('[data-repetition]');
+  const counter = replay.querySelector('.pluto-position');
+  const progress = replay.querySelector('.pluto-track-progress');
+  const craft = replay.querySelector('.pluto-craft');
+  let timer = null;
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    play.setAttribute('aria-label', 'Play the countdown');
+    play.setAttribute('aria-pressed', 'false');
+  };
+  const render = () => {
+    const index = Number(slider.value);
+    const current = messages[index];
+    message.textContent = current.text;
+    block.href = 'https://mempool.space/block/' + current.first_block;
+    block.textContent = 'Open block ' + current.first_block.toLocaleString('en') + ' ↗';
+    const km = current.text.match(/([\d,]+)\s*km\s+to Pluto/i);
+    distance.textContent = km
+      ? 'Reported distance: ' + Number(km[1].replace(/,/g, '')).toLocaleString('en') + ' km'
+      : /at Pluto/i.test(current.text) ? 'Arrival marker' : '';
+    repetition.textContent = current.count > 1
+      ? 'Seen in ' + current.count + ' blocks · ' +
+        current.first_block.toLocaleString('en') + '–' +
+        current.last_block.toLocaleString('en')
+      : '';
+    counter.textContent = (index + 1).toLocaleString('en') + ' / ' +
+      messages.length.toLocaleString('en');
+    slider.setAttribute('aria-valuetext',
+      'Message ' + (index + 1) + ' of ' + messages.length +
+      ', block ' + current.first_block.toLocaleString('en'));
+    const percent = index / Math.max(1, messages.length - 1) * 100;
+    progress.style.width = percent + '%';
+    craft.style.left = percent + '%';
+    previous.disabled = index === 0;
+    next.disabled = index === messages.length - 1;
+  };
+  slider.addEventListener('input', () => { stop(); render(); });
+  previous.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) - 1);
+    render();
+  });
+  next.addEventListener('click', () => {
+    stop();
+    slider.value = String(Number(slider.value) + 1);
+    render();
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (Number(slider.value) === messages.length - 1) slider.value = '0';
+    play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Pause the countdown');
+    play.setAttribute('aria-pressed', 'true');
+    render();
+    timer = window.setInterval(() => {
+      if (Number(slider.value) >= messages.length - 1) {
+        stop();
+        return;
+      }
+      slider.value = String(Number(slider.value) + 1);
+      render();
+    }, 1000);
+  });
+  render();
+}
+</script>
+</body></html>
