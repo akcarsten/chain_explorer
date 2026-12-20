@@ -75,3 +75,6 @@ The website is maintained separately from the library. Its generated data and
 build instructions are in [chainmessages/README.md](chainmessages/README.md).
 The initial full-chain data download is large and can take days; the CSV and
 generated site data are not included in the repository.
+
+See [AGENTS.md](AGENTS.md) for the site's production, search, editorial and
+legal operating context.
