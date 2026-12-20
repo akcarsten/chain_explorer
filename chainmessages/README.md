@@ -208,7 +208,7 @@ fingerprints to prevent deploying a stale or incomplete snapshot.
 
 The GitHub repository needs a `CLOUDFLARE_API_TOKEN` Actions secret with
 Cloudflare Pages Edit access to the relevant account and a
-`CLOUDFLARE_ACCOUNT_ID` Actions variable. See
+`CLOUDFLARE_ACCOUNT_ID` Actions secret. See
 [Cloudflare's Direct Upload CI instructions](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/).
 Keep the token out of Git and chat. The Pages project is `bitcoin-footnotes`,
 with `bitcoinfootnotes.com` attached as its custom domain.
