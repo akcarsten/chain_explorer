@@ -116,8 +116,14 @@ described by their hashes and excerpts; they are not rehosted.
 ## Edit stories and add visuals
 
 Stories are HTML fragments in `chainmessages/stories/`. The first comments
-provide `title`, `summary` and numeric `order` metadata. The story body may use
-these placeholders:
+provide `title`, `summary` and numeric `order` metadata. An optional `seo_title`
+comment supplies the browser and search-result title
+without changing the story's displayed heading. Each build also writes
+`robots.txt` and `sitemap.xml` for the public Cloudflare Pages site, using its
+extensionless canonical URLs. The sitemap covers the homepage, main discovery
+pages and stories; source-code and legal pages remain linked but are not listed.
+
+The story body may use these placeholders:
 
 | Placeholder | Result |
 | --- | --- |

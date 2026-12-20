@@ -26,6 +26,7 @@ SITE_DIR = ROOT / "site"
 HIDDEN_FILE = ROOT / "hidden.txt"
 
 SITE_NAME = "Bitcoin Footnotes"
+SITE_URL = "https://bitcoinfootnotes.com"
 EXPLORER_BLOCK_URL = "https://mempool.space/block/{}"
 LEGAL_NAME = "Carsten Klein"
 LEGAL_CARE_OF = "POSTFLEX PFX-622-815"
@@ -550,11 +551,17 @@ if (m) {
 }
 """
 
-def page(title: str, body: str, depth: int = 0, description: str = "") -> str:
+def page(
+    title: str, body: str, depth: int = 0, description: str = "", canonical_path: str = ""
+) -> str:
     prefix = "../" * depth
     desc = description or (
         "Decoded messages miners embedded in Bitcoin coinbase transactions, "
         "from the Genesis block onwards."
+    )
+    canonical = (
+        f'<link rel="canonical" href="{esc(SITE_URL + canonical_path)}">\n'
+        if canonical_path else ""
     )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -563,7 +570,7 @@ def page(title: str, body: str, depth: int = 0, description: str = "") -> str:
 <meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
-<link rel="stylesheet" href="{prefix}style.css"></head><body>
+{canonical}<link rel="stylesheet" href="{prefix}style.css"></head><body>
 <header><nav><a class="brand" href="{prefix}index.html">⛓ {SITE_NAME}</a>
 <a href="{prefix}explore.html">Explore</a><a href="{prefix}timeline.html">Timeline</a>
 <a href="{prefix}gallery.html">Artifacts</a>
@@ -629,7 +636,10 @@ def write_code_pages() -> None:
         )
         out = SITE_DIR / "code" / f"{rel}.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(page(f"{rel} · source", body, depth=depth), encoding="utf-8")
+        out.write_text(
+            page(f"{rel} · source", body, depth=depth, canonical_path=f"/code/{rel}"),
+            encoding="utf-8",
+        )
 
 
 def message_quote(m: dict, depth: int = 0) -> str:
@@ -715,6 +725,7 @@ def load_stories() -> list[dict]:
         stories.append({
             "slug": path.stem,
             "title": meta.get("title", path.stem),
+            "seo_title": meta.get("seo_title", meta.get("title", path.stem)),
             "summary": meta.get("summary", ""),
             "order": int(meta.get("order", "99")),
             "body": text,
@@ -989,7 +1000,8 @@ code that sent astronauts to the Moon—each exhibit links back to its block.</p
 <div class="quote-reel">{''.join(message_quote(m) for m in featured[:4])}</div>
 """
     (SITE_DIR / "index.html").write_text(
-        page("Bitcoin Footnotes", home,
+        page("Bitcoin Blockchain Messages, Images and Stories", home,
+             canonical_path="/",
              description="A field guide to messages, images, files and mysteries left in Bitcoin."),
         encoding="utf-8",
     )
@@ -1018,7 +1030,8 @@ Every story links to the evidence—and a technical deep dive for readers who wa
 {''.join(explore_sections)}
 """
     (SITE_DIR / "explore.html").write_text(
-        page("Explore the stories", explore, description="Browse Bitcoin stories by collection."),
+        page("Explore the stories", explore, canonical_path="/explore",
+             description="Browse Bitcoin stories by collection."),
         encoding="utf-8",
     )
 
@@ -1032,7 +1045,8 @@ Every story links to the evidence—and a technical deep dive for readers who wa
 explorer from the story to inspect the chain record.</p>
 """
     (SITE_DIR / "timeline.html").write_text(
-        page("A timeline of Bitcoin artifacts", timeline_page),
+        page("A timeline of Bitcoin artifacts", timeline_page, canonical_path="/timeline",
+             description="Explore a timeline of messages, hidden files and turning points in Bitcoin."),
         encoding="utf-8",
     )
 
@@ -1057,7 +1071,7 @@ including an ASCII portrait of Ben Bernanke, in 2011.</p>
 {blocks['tribute']}
 """
     (SITE_DIR / "gallery.html").write_text(
-        page("Files & images stored in Bitcoin", files_page,
+        page("Files & images stored in Bitcoin", files_page, canonical_path="/gallery",
              description="Images, the Bitcoin white paper and other files decoded from Bitcoin transactions."),
         encoding="utf-8",
     )
@@ -1080,7 +1094,11 @@ We will review requests about copies on this site; we cannot alter the Bitcoin b
 <p>Built with the open-source <a href="https://github.com/akcarsten/chain_explorer">Chain Explorer</a>
 Python package.</p>
 """
-    (SITE_DIR / "about.html").write_text(page("About", about), encoding="utf-8")
+    (SITE_DIR / "about.html").write_text(
+        page("About", about, canonical_path="/about",
+             description="How Bitcoin Footnotes finds and decodes messages and files in Bitcoin."),
+        encoding="utf-8",
+    )
 
     # Legal and privacy information. Replace all bracketed values and complete
     # the hosting details after the hosting provider has been selected.
@@ -1100,7 +1118,7 @@ c/o {esc(LEGAL_CARE_OF)}<br>
 {esc(LEGAL_POSTAL_ADDRESS)}</address>
 """
     (SITE_DIR / "impressum.html").write_text(
-        page("Legal notice (Impressum)", impressum), encoding="utf-8"
+        page("Legal notice (Impressum)", impressum, canonical_path="/impressum"), encoding="utf-8"
     )
 
     privacy = f"""
@@ -1166,7 +1184,7 @@ include the relevant page URL. You may exercise the rights described above or co
 competent supervisory authority.</p>
 """
     (SITE_DIR / "privacy.html").write_text(
-        page("Privacy notice", privacy), encoding="utf-8"
+        page("Privacy notice", privacy, canonical_path="/privacy"), encoding="utf-8"
     )
 
     # Stories
@@ -1228,14 +1246,28 @@ competent supervisory authority.</p>
         )
         (SITE_DIR / "stories" / f"{s['slug']}.html").write_text(
             page(
-                s["title"],
+                s["seo_title"],
                 f'{story_head}{story_layout}{story_end}',
                 depth=1,
                 description=s["summary"],
+                canonical_path=f'/stories/{s["slug"]}',
             ),
             encoding="utf-8",
         )
     write_code_pages()
+
+    paths = ["/", "/explore", "/timeline", "/gallery", "/about"]
+    paths.extend(f'/stories/{story["slug"]}' for story in stories)
+    entries = "\n".join(f"  <url><loc>{esc(SITE_URL + path)}</loc></url>" for path in paths)
+    (SITE_DIR / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{entries}\n</urlset>\n",
+        encoding="utf-8",
+    )
+    (SITE_DIR / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8"
+    )
 
     print(f"site: {SITE_DIR} ({len(messages)} messages, {len(stories)} stories)")
 

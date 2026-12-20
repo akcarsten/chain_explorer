@@ -15,7 +15,7 @@ REPO = ROOT.parent
 SITE = ROOT / "site"
 PUBLISHED = ROOT / "published"
 MANIFEST = ROOT / "published-manifest.json"
-TEXT_SUFFIXES = {".css", ".html", ".json", ".py"}
+TEXT_SUFFIXES = {".css", ".html", ".json", ".py", ".txt", ".xml"}
 
 
 def source_files() -> list[Path]:

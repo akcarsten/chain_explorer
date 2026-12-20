@@ -231,6 +231,8 @@ def test_navigation_has_no_data_dashboard():
 
 
 def test_preview_build_omits_public_message_archive(tmp_path, monkeypatch):
+    import xml.etree.ElementTree as ET
+
     from chainmessages import build_site
 
     data = tmp_path / "input"
@@ -261,6 +263,35 @@ def test_preview_build_omits_public_message_archive(tmp_path, monkeypatch):
     assert not list((build_site.SITE_DIR / "data").glob("*"))
     assert not list(build_site.SITE_DIR.rglob("*.json"))
     assert (build_site.SITE_DIR / "index.html").exists()
+
+    sitemap = ET.parse(build_site.SITE_DIR / "sitemap.xml")
+    urls = {
+        node.text for node in sitemap.findall(
+            "{http://www.sitemaps.org/schemas/sitemap/0.9}url/"
+            "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
+        )
+    }
+    story_urls = {
+        f"https://bitcoinfootnotes.com/stories/{story['slug']}"
+        for story in build_site.load_stories()
+    }
+    assert urls == {
+        "https://bitcoinfootnotes.com/",
+        "https://bitcoinfootnotes.com/explore",
+        "https://bitcoinfootnotes.com/timeline",
+        "https://bitcoinfootnotes.com/gallery",
+        "https://bitcoinfootnotes.com/about",
+    } | story_urls
+    for url in urls:
+        path = url.removeprefix("https://bitcoinfootnotes.com")
+        filename = f"{path.lstrip('/')}.html" if path != "/" else "index.html"
+        markup = (build_site.SITE_DIR / filename).read_text(encoding="utf-8")
+        assert f'<link rel="canonical" href="{url}">' in markup
+    robots = (build_site.SITE_DIR / "robots.txt").read_text(encoding="utf-8")
+    assert "Sitemap: https://bitcoinfootnotes.com/sitemap.xml" in robots
+    genesis = (build_site.SITE_DIR / "stories" / "genesis.html").read_text(encoding="utf-8")
+    assert "<title>Bitcoin Genesis Block: Satoshi&#x27;s Hidden Message" in genesis
+    assert "<h1>The headline in block 0</h1>" in genesis
 
 
 def test_published_snapshot_contains_reviewed_stories():

@@ -5,6 +5,7 @@
 <meta name="description" content="From /P2SH/ to Taproot: Bitcoin has no CEO, so its fights were settled partly by miners writing their votes into blocks.">
 <meta property="og:title" content="The scaling war, written in the chain">
 <meta property="og:description" content="From /P2SH/ to Taproot: Bitcoin has no CEO, so its fights were settled partly by miners writing their votes into blocks.">
+<link rel="canonical" href="https://bitcoinfootnotes.com/stories/scaling-war">
 <link rel="stylesheet" href="../style.css"></head><body>
 <header><nav><a class="brand" href="../index.html">⛓ Bitcoin Footnotes</a>
 <a href="../explore.html">Explore</a><a href="../timeline.html">Timeline</a>
@@ -63,7 +64,7 @@ SegWit                       segwit
 Taproot                      taproot</code></pre>
 <p>Blocks are grouped into difficulty periods (<code>height // 2016</code>), and for each period
 the share of blocks matching each pattern is plotted: <a class="code" href="../code/chainmessages/extract.py.html#L199-L281" rel="noopener"><code>extract.py · extract()</code></a>,
-<a class="code" href="../code/chainmessages/build_site.py.html#L688-L698" rel="noopener"><code>build_site.py · signals_chart()</code></a>.</p>
+<a class="code" href="../code/chainmessages/build_site.py.html#L698-L708" rel="noopener"><code>build_site.py · signals_chart()</code></a>.</p>
 <p>What the chart does <em>not</em> show is the formal vote. Since BIP9 (2016), miners signal
 readiness for a soft fork by setting a bit in the block header's <code>nVersion</code> field:
 bit 1 for SegWit, bit 2 for Taproot. Those bits are not part of the coinbase and are not scanned

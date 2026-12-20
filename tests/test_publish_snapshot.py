@@ -23,9 +23,10 @@ def test_snapshot_detects_changed_sources_and_output(tmp_path, monkeypatch):
         verify_manifest(manifest, sources, inventory([output]))
 
 
-def test_snapshot_hashes_text_consistently_across_line_endings(tmp_path, monkeypatch):
+@pytest.mark.parametrize("filename", ["index.html", "sitemap.xml", "robots.txt"])
+def test_snapshot_hashes_text_consistently_across_line_endings(tmp_path, monkeypatch, filename):
     monkeypatch.setattr("chainmessages.publish_snapshot.REPO", tmp_path)
-    path = tmp_path / "index.html"
+    path = tmp_path / filename
     path.write_bytes(b"one\ntwo\n")
     unix_hash = inventory([path])
     path.write_bytes(b"one\r\ntwo\r\n")
