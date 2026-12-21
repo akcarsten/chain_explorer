@@ -582,7 +582,8 @@ The blockchain records transactions and embedded data; attributions and interpre
 <span class="footer-links"><a href="{prefix}about.html">About &amp; methods</a> ·
 <a href="{prefix}explore.html">Explore the stories</a> ·
 <a href="{prefix}impressum.html">Legal notice</a> ·
-<a href="{prefix}privacy.html">Privacy</a></span></div></footer>
+<a href="{prefix}privacy.html">Privacy</a></span>
+<span class="footer-links">Contact: <a href="mailto:{esc(LEGAL_EMAIL)}">{esc(LEGAL_EMAIL)}</a></span></div></footer>
 <script>{SITE_JS}</script>
 </body></html>"""
 

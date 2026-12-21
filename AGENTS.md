@@ -62,6 +62,8 @@ site's production setup and the decisions needed to maintain it.
 - The public contact address is `contact@bitcoinfootnotes.com`. Cloudflare Email
   Routing forwards mail to the owner's Gmail inbox. Test routing after relevant
   changes without disclosing private messages.
+  The shared site footer displays this address as a clickable email link on
+  every page; it reuses `LEGAL_EMAIL` from the site builder.
 - GitHub Actions uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
   Keep their values out of the repository, logs and chat. Review the required
   token permissions and get owner approval before changing credentials.

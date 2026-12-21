@@ -226,6 +226,11 @@ def test_navigation_has_no_data_dashboard():
         assert "archive.html" not in markup
         assert f'href="{"../" * depth}impressum.html"' in markup
         assert f'href="{"../" * depth}privacy.html"' in markup
+        footer = markup.split('<footer class="site">', 1)[1].split("</footer>", 1)[0]
+        assert (
+            'Contact: <a href="mailto:contact@bitcoinfootnotes.com">'
+            "contact@bitcoinfootnotes.com</a>"
+        ) in footer
         assert "Bitcoin Footnotes" in markup
         assert "attributions and interpretations are editorial" in markup
 
