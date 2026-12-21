@@ -67,13 +67,46 @@ site's production setup and the decisions needed to maintain it.
 - GitHub Actions uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
   Keep their values out of the repository, logs and chat. Review the required
   token permissions and get owner approval before changing credentials.
-- Cloudflare's dashboard provides delivery/traffic reporting. The site itself
-  currently includes no analytics or advertising scripts, tracking storage or
-  third-party embeds. Before enabling new analytics, ads or embeds, review the
-  actual data flows and update the privacy notice and consent approach as
-  appropriate; do not equate dashboard counts with Google Search performance.
+- Audience measurement uses free Cloudflare Web Analytics, configured through
+  Workers & Pages -> `bitcoin-footnotes` -> Metrics -> Web Analytics. Enabling
+  it adds Cloudflare's beacon on the next Pages deployment; do not add a second
+  copy in the builder. The committed snapshot and local previews do not contain
+  this deployment-managed script. The privacy notice describes the service.
+  Enabled with owner approval on 2026-12-21, effective on the next deployment.
+  Verify the setting and live beacon after deployment.
+- No advertising scripts, social embeds or tracking cookies/storage are added.
+  Changes to analytics, ads or embeds need a review of their actual data flows
+  and matching privacy wording.
 
 ## Search and promotion
+
+### Readership experiment
+
+- The homepage and each story include a shared reader CTA linking directly to
+  `https://x.com/btcfootnotes`. It is an ordinary link, not an X widget, newsletter
+  subscription or paid promotion. Keep the primary story-reading links intact.
+- Use the account's **Web Analytics** dashboard, not domain request analytics,
+  to review readership. Filter Host to `bitcoinfootnotes.com`, select **Exclude
+  Bots: Yes** and compare the same seven-day periods. This reduces known bots;
+  it does not prove that every remaining visit is a person.
+- Record visits, page views, top story paths, referral hosts and page views per
+  visit (only when visits are nonzero). The last is an aggregate browsing signal,
+  not a measured story-completion or second-story conversion rate.
+- Cloudflare defines a visit by entry from another site or a direct link, not a
+  persistent unique reader. This setup does not measure returning readers,
+  reading completion, outbound CTA clicks or which X followers came from the
+  site. Ad blockers can suppress measurement; our own production visits can
+  appear in reports. Prefer local previews for development and annotate live
+  smoke tests rather than claiming automatic self-traffic exclusion.
+- Compare X referral traffic (often `t.co`) with campaign dates and separately
+  recorded X follower totals. Referrals do not distinguish paid and organic X
+  visits or prove individual campaign/UTM attribution. Use X Ads for spend and
+  paid-click counts, and Search Console for search impressions and clicks.
+- Measurement starts only after activation and a deployment that includes the
+  beacon; there is no historical backfill. Begin with a complete seven-day
+  baseline, then review weekly before increasing promotion spend.
+
+### SEO and distribution
 
 - `build_site.py` writes canonical links, `robots.txt` and `sitemap.xml` for
   `https://bitcoinfootnotes.com`. Cloudflare Pages redirects `.html` pages to

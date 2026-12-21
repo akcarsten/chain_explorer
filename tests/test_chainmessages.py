@@ -297,6 +297,22 @@ def test_preview_build_omits_public_message_archive(tmp_path, monkeypatch):
     genesis = (build_site.SITE_DIR / "stories" / "genesis.html").read_text(encoding="utf-8")
     assert "<title>Bitcoin Genesis Block: Satoshi&#x27;s Hidden Message" in genesis
     assert "<h1>The headline in block 0</h1>" in genesis
+    reader_pages = [
+        build_site.SITE_DIR / "index.html",
+        *(build_site.SITE_DIR / "stories").glob("*.html"),
+    ]
+    for path in reader_pages:
+        markup = path.read_text(encoding="utf-8")
+        assert markup.count('class="reader-cta"') == 1
+        assert 'href="https://x.com/btcfootnotes"' in markup
+        assert "Follow @btcfootnotes on X</a>" in markup
+        assert "platform.twitter.com" not in markup
+    assert genesis.index('id="story-start"') < genesis.index('class="reader-cta"')
+    assert genesis.index('class="reader-cta"') < genesis.index('id="related"')
+    privacy = (build_site.SITE_DIR / "privacy.html").read_text(encoding="utf-8")
+    assert "<h2>Audience measurement</h2>" in privacy
+    assert "Cloudflare Web Analytics" in privacy
+    assert "does not use analytics" not in privacy
 
 
 def test_published_snapshot_contains_reviewed_stories():

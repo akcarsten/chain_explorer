@@ -33,6 +33,14 @@ LEGAL_CARE_OF = "POSTFLEX PFX-622-815"
 LEGAL_STREET = "Emsdettener Straße 10"
 LEGAL_POSTAL_ADDRESS = "48268 Greven"
 LEGAL_EMAIL = "contact@bitcoinfootnotes.com"
+READER_CTA = """
+<section class="reader-cta" aria-labelledby="reader-cta-title">
+  <p class="eyebrow">Keep following the evidence</p>
+  <h2 id="reader-cta-title">Don't miss the next story.</h2>
+  <p>Follow Bitcoin Footnotes on X for new case files, remarkable details and the records behind them.</p>
+  <a class="button" href="https://x.com/btcfootnotes" rel="noopener">Follow @btcfootnotes on X</a>
+</section>
+"""
 # Deep-dive code links. By default the referenced source files are published
 # with the site under code/, so the links always match the built code. Set e.g.
 # CHAINMESSAGES_CODE_URL=https://github.com/akcarsten/chain_explorer/blob/master/{}
@@ -206,6 +214,10 @@ border-bottom:1px solid var(--line);margin:0 0 5.5rem}
 .proof b{display:block;color:var(--fg);font:1.5rem var(--serif)}
 .proof span{font-size:.78rem;color:var(--muted)}
 .footer-links{display:block;margin-top:8px}.footer-links a{color:var(--muted)}
+.reader-cta{max-width:900px;margin:48px auto;padding:clamp(22px,4vw,36px);
+border:1px solid var(--accent);border-radius:7px;background:var(--card)}
+.reader-cta h2{margin:.4rem 0}.reader-cta p:not(.eyebrow){color:var(--muted)}
+.reader-cta .button{max-width:100%;text-align:center}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .card{position:relative;display:flex;flex-direction:column;min-height:205px;overflow:hidden;
 background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--card) 65%,var(--bg)));
@@ -972,7 +984,7 @@ def build() -> None:
         for index, collection in enumerate(COLLECTIONS, 1)
     )
     timeline_html = timeline_entries(stories)
-    home = hero + f"""
+    home = hero + READER_CTA + f"""
 <div class="section-head"><div><p class="eyebrow">Choose your trail</p>
 <h2>Start with what caught your eye.</h2></div><a href="explore.html">All collections →</a></div>
 <div class="collection-grid">{collection_cards}</div>
@@ -1135,7 +1147,7 @@ Cloudflare, Inc. in the United States and the Cloudflare Group. When you request
 Cloudflare processes technical connection data, which may include your IP address, requested
 URL, referrer, browser information and routing or security data, to deliver and protect the
 site. The lawful basis is our legitimate interest in reliable and secure operation (GDPR
-Article 6(1)(f)). We do not run analytics or receive or store visitor request logs ourselves.
+Article 6(1)(f)). We do not receive or store visitor request logs ourselves.
 Cloudflare's retention depends on the service and purpose; it retains personal data according
 to its published <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Privacy
 Policy</a> and applicable legal obligations. Cloudflare may process data internationally,
@@ -1171,11 +1183,23 @@ rectification, erasure or restriction of processing. We assess each request unde
 and applicable exceptions. We can remove or restrict copies published on this site where
 required or appropriate; we cannot change the Bitcoin blockchain itself. You may also lodge
 a complaint with your competent data-protection supervisory authority.</p>
-<h2>Cookies, analytics and external links</h2>
-<p>This site, as currently built, does not use analytics or advertising services, and does not
-set cookies or use browser storage for tracking. External services are opened only when you
-follow a link; the destination then processes your request under its own privacy notice.
-Review this section before adding embeds, analytics, advertising or other third-party code.</p>
+<h2>Audience measurement</h2>
+<p>We use Cloudflare Web Analytics to understand which stories people visit, where visits
+come from and how well pages perform. Cloudflare adds a JavaScript measurement script to the
+hosted site. Your browser sends page and referrer information and performance measurements
+to Cloudflare; technical connection data is processed to receive these requests.
+We see aggregate reports, not individual reader profiles. According to Cloudflare, this
+service does not use cookies, browser storage or fingerprinting to track readers.
+Our purpose is to improve the publication and understand its readership; the lawful basis
+is our legitimate interest in these limited statistics (GDPR Article 6(1)(f)).
+The Cloudflare provider and international-processing information above also applies.
+See <a href="https://developers.cloudflare.com/web-analytics/" rel="noopener">Cloudflare's
+Web Analytics documentation</a> for details. You may object using the contact address above.</p>
+<h2>Cookies and external links</h2>
+<p>We do not set cookies or use browser storage for tracking, and we do not run advertising
+scripts or embed social-media widgets. The follow button is an ordinary link to our X profile.
+X and other linked websites receive your request only when you follow their links and process
+it under their own privacy notices. Cloudflare's measurement script is loaded as described above.</p>
 <h2>Retention and your rights</h2>
 <p>We retain published material only while it continues to serve the documented historical
 purpose, and review it when the collection changes or a privacy concern is raised. We retain
@@ -1248,7 +1272,7 @@ competent supervisory authority.</p>
         (SITE_DIR / "stories" / f"{s['slug']}.html").write_text(
             page(
                 s["seo_title"],
-                f'{story_head}{story_layout}{story_end}',
+                f'{story_head}{story_layout}{READER_CTA}{story_end}',
                 depth=1,
                 description=s["summary"],
                 canonical_path=f'/stories/{s["slug"]}',
